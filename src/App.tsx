@@ -1,0 +1,53 @@
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { HomePage } from './pages/HomePage';
+import { LegalPage } from './pages/LegalPage';
+import { ResultPage } from './pages/ResultPage';
+import { navigate, useRoute } from './router';
+import { useApp } from './state/AppContext';
+
+function NotFound() {
+  const { t } = useApp();
+  return (
+    <main className="shell page-empty" id="main" data-testid="not-found">
+      <span className="eyebrow">404</span>
+      <h1>{t.notFoundTitle}</h1>
+      <p>{t.notFoundBody}</p>
+      <a className="btn btn-primary" href="#/">
+        {t.navHome}
+      </a>
+    </main>
+  );
+}
+
+export default function App() {
+  const route = useRoute();
+  const { t, toast, wipeDeviceData } = useApp();
+
+  const onWipe = (): void => {
+    const hadChart = wipeDeviceData();
+    if (route.name === 'result' || (hadChart && route.name === 'home')) {
+      navigate('/');
+      window.scrollTo(0, 0);
+    }
+  };
+
+  return (
+    <div className="app">
+      <a className="skip-link" href="#main">
+        {t.navChart}
+      </a>
+      <Header />
+      {route.name === 'home' && <HomePage />}
+      {route.name === 'result' && <ResultPage />}
+      {route.name === 'legal' && <LegalPage legalKey={route.key} />}
+      {route.name === 'notfound' && <NotFound />}
+      <Footer onWipe={onWipe} />
+      {toast && (
+        <div className="toast" role="status" aria-live="polite" data-testid="toast">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

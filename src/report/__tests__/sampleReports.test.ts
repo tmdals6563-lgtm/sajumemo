@@ -237,4 +237,15 @@ describe('sample reports are written in plain language (누가 봐도 쉽게)', 
       }
     }
   });
+
+  it('keeps each report oneLine in its own language (no leaked English in ko / ja)', () => {
+    const ko = buildSampleReport(defaultSamplePayload(), null, 'full', 'ko');
+    expect(ko.oneLine).toContain('한 줄로 말하면');
+    expect(ko.oneLine).not.toMatch(/In one line|A chart built on/);
+    const ja = buildSampleReport(defaultSamplePayload(), null, 'full', 'ja');
+    expect(ja.oneLine).toContain('ひと言でいえば');
+    expect(ja.oneLine).not.toMatch(/In one line|A chart built on/);
+    const en = buildSampleReport(defaultSamplePayload(), null, 'full', 'en');
+    expect(en.oneLine).toContain('In one line:');
+  });
 });

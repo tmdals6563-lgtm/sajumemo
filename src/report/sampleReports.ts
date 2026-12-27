@@ -1180,7 +1180,7 @@ function sampleTitle(
       default:
         return {
           title: `${f.dmCopy.title} — ${f.dpCopy.name}`,
-          oneLine: `In one line: ${f.dmCopy.epithet}. A chart built on ${f.dmCopy.keywords.join('·')}.`,
+          oneLine: `한 줄로 말하면 "${f.dmCopy.epithet}". ${f.dmCopy.keywords.join('·')}의 결로 서는 사주예요.`,
           summary: `${dmHanjaKo} 일간(나를 나타내는 중심 글자)은 ${f.dmCopy.epithet} 쪽으로 기울어요. 오행은 ${elName(f.strongest, 'ko')} ${f.strongestCount}개로 가장 많고 ${f.missing.length ? `${f.missing.map((e) => elName(e, 'ko')).join('·')} 기운이 비어 있어요` : '다섯 기운이 고루 있어요'}. 성향부터 연애·돈·일, 10년 대운까지 한 흐름으로 읽어요.`,
         };
     }

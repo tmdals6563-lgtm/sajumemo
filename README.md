@@ -50,6 +50,20 @@ npm run deploy     # build + gh-pages -d dist --dotfiles
 
 Then Pages serves `https://tmdals6563-lgtm.github.io/sajumemo/` from `gh-pages`.
 
+## QA scripts (Playwright + Pillow)
+
+```bash
+# 100-check functional/visual pass against a built dist (ko/en, 390×844 light/dark, 1280×720, 360px)
+LD_LIBRARY_PATH=/workspace/.tools/sysroot/usr/lib/x86_64-linux-gnu \
+  python3 scripts/verify_site.py --url https://tmdals6563-lgtm.github.io/sajumemo/ --tag live
+
+# three review sheets: KO/EN mobile stacks + the downloaded energy card
+python3 scripts/make_deliverables.py --url https://tmdals6563-lgtm.github.io/sajumemo/
+```
+
+Boundary cases covered by the suite: entry-minute flip at 입춘 (2000-02-04 21:40 KST), unknown time (3 pillars, noon rule),
+Korean 1988 DST, New York EDT offset + True Solar Time, lunar/leap-month input, impossible dates, luck-cycle direction/start age.
+
 ## Project layout
 
 ```
@@ -74,5 +88,6 @@ public/              favicon.svg, robots.txt
 
 ## Notes
 
+- Deployment: `main` holds the source, `gh-pages` holds the built site (`npm run deploy`). Pages must serve from the `gh-pages` branch at `/`.
 - Contact `hello@sajumemo.app` is a **placeholder** address, not yet open (shown as such in the footer and legal pages).
 - Content is for self-reflection and entertainment — not medical, legal, financial or fortune-telling advice (see the in-app Disclaimer).

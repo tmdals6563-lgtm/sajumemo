@@ -17,7 +17,7 @@ export const UI = {
     heroNote: '운세·의학·법률·투자 조언이 아닌, 자기이해와 즐거움을 위한 콘텐츠예요.',
     whatTitle: '받아 보게 될 것',
     whatItems: [
-      { title: '네 기둥을 한눈에', desc: '연·월·일·시의 천간지지, 오행 비율, 십신, 대운 방향까지.' },
+      { title: '당신의 4기둥을 한눈에', desc: '연·월·일·시의 천간지지, 오행 비율, 십신, 대운 방향까지.' },
       { title: '일간이라는 중심', desc: '타고난 성향을 한 편의 짧은 글로 읽어요.' },
       { title: '공유용 에너지 카드', desc: '생년월일 없이 내 결만 담은 1:1 · 9:16 이미지.' },
     ],
@@ -58,8 +58,8 @@ export const UI = {
     basisNote: '기준: 진태양시 · 24절기',
 
     resultEyebrow: '사주 리포트',
-    resultTitleNamed: '{name}님의 네 기둥',
-    resultTitle: '네 기둥, 한눈에',
+    resultTitleNamed: '{name}님의 4기둥',
+    resultTitle: '당신의 4기둥, 한눈에',
     editDetails: '정보 수정',
     startOver: '처음부터',
     solarShort: '양력',
@@ -69,7 +69,7 @@ export const UI = {
     calcStandard: 'Calculated with True Solar Time & 24 Solar Terms',
     calcStandardKo: '진태양시 · 24절기 기준으로 계산',
     sectionPillars: '01 — 사주팔자',
-    sectionPillarsSub: '연·월·일·시 네 기둥과 십신',
+    sectionPillarsSub: '연·월·일·시 4기둥과 십신',
     sectionDayMaster: '02 — 일간',
     sectionDayMasterSub: '이 사주의 중심이 되는 기운',
     sectionElements: '03 — 오행의 균형',

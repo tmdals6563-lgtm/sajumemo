@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { productPrice, type Product } from '../content/products';
+import { navigate } from '../router';
 import { useApp } from '../state/AppContext';
 
 export function CheckoutModal({ product, onClose }: { product: Product; onClose: () => void }) {
@@ -102,6 +103,18 @@ export function CheckoutModal({ product, onClose }: { product: Product; onClose:
             >
               {t.modalContinue}
             </button>
+
+            <button
+              type="button"
+              className="btn btn-outline btn-block modal-sample-btn"
+              data-testid="modal-sample"
+              onClick={() => {
+                onClose();
+                navigate(`/report/sample/${product.id}`);
+              }}
+            >
+              {t.reportSampleCta}
+            </button>
           </>
         ) : (
           <div className="modal-soon" data-testid="coming-soon">
@@ -112,6 +125,17 @@ export function CheckoutModal({ product, onClose }: { product: Product; onClose:
             <p>{t.modalComingSoonBody}</p>
             <button type="button" className="btn btn-primary btn-block" onClick={onClose}>
               {t.modalClose}
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline btn-block modal-sample-btn"
+              data-testid="modal-sample"
+              onClick={() => {
+                onClose();
+                navigate(`/report/sample/${product.id}`);
+              }}
+            >
+              {t.reportSampleCta}
             </button>
           </div>
         )}

@@ -1,7 +1,9 @@
 # SajuMemo — Security & Privacy Architecture
 
-Status: **M1 (static site, 100% on-device)** · Last updated: 2026-12-27
-Scope: the public web app (`tmdals6563-lgtm/sajumemo`), its build configuration, and the planned M2/M3 server surface.
+Status: **M1 shipped · M2 code complete (sample preview live; server keys pending)** · Last updated: 2026-12-27
+Scope: the public web app (`tmdals6563-lgtm/sajumemo`), its build configuration, and the M2/M3 server surface.
+
+> **M2 implementation map (2026-12-27)** — Worker router `api/worker.ts`, report handlers `api/reports.ts`, Lemon Squeezy webhook `api/webhooks/lemonsqueezy.ts`, shared gates in `api/_shared/` (sanitized payload, prompts, LLM adapters, Supabase store, Resend, rate limit, token hashing), SQL in `supabase/migrations/0001_sajumemo_m2.sql`, viewer in `src/pages/ReportPage.tsx`. Setup steps: [`docs/M2_SETUP_GUIDE.md`](M2_SETUP_GUIDE.md).
 
 ---
 

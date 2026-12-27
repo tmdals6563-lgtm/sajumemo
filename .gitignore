@@ -5,6 +5,13 @@ dist
 .DS_Store
 coverage
 
+# M2 secrets / local config — never commit values
+.env
+.env.*
+!.env.example
+api/.dev.vars
+api/wrangler.toml
+
 site
 scripts/shots
 scripts/site

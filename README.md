@@ -20,14 +20,30 @@
 - **Language & theme** — KO/EN/JA three-way toggle (한 · EN · 日 on phones, full names on desktop; browser language detection `ko*` → ko, `ja*` → ja, otherwise en; stored choice wins), light (hanji ivory + charcoal) and dark (deep slate) themes.
 - **Korean visual accents (subtle)** — CSS-only hanji paper grain (data-URI noise, no external requests), double-line window-frame (창살/문틀) rules, small cinnabar seal (낙관 “命”) stamps, and the five muted obang colours for the element bars (쑥빛·주홍·황토·먹빛·쪽빛). Japanese copy uses standard 四柱推命 terms (命式, 日干, 通変星, 大運, 二十四節気, 真太陽時) and a local Japanese font stack with no web-font requests.
 
+## What M2 adds (AI report backend · report viewer · sample preview)
+
+- **Sample report preview (works today, no keys, no network)** — every paid product card and the checkout-preview modal now offer **“샘플 리포트 보기 / View sample report / サンプルレポートを見る”**. It opens the real M2 report viewer (`#/report/sample/<product>`) built on-device from the chart you just calculated (or the default `庚午` sample) in ko / en / ja:
+  - 4 product section sets (`newyear2027` 7 sections, `full` 5, `couple` 3 with a partner sample chart, `bundle` 12), `[일간] [오행] [십신] [대운]` evidence badges, core summary, strengths / cautions, keywords, chart strip.
+  - **Follow-up panel** — counter `3 / 3` (bundle `4 / 4`, couple `2 / 2`, newyear `1 / 1`), question input (≤ 300 chars), chart-specific sample answers, ends at `0`.
+  - **Copy unique link**, **Print / Save as PDF** (print CSS hides site chrome), **Delete my data** with a confirmation step, all under a clear `샘플 미리보기 · Sample` banner. The M1 “Coming soon” checkout flow and refund checkbox are untouched.
+- **Live report viewer** (`#/report/<token>`) — reads `VITE_API_BASE_URL/api/reports/<token>`; while no API base is built in it shows an honest “server not connected” panel. With an API it: shows `pending` → “이 사주로 리포트 만들기” (`POST /api/reports`), renders the stored report, answers follow-ups (`POST /api/reports/:token/followups`), and deletes (`DELETE /api/reports/:token`). CSP automatically widens `connect-src` only to the configured API origin.
+- **Cloudflare Worker backend (`api/`)** — plain fetch router (`api/worker.ts`) with strict input validation; `POST /api/reports`, `GET/DELETE /api/reports/:token`, `POST /api/reports/:token/followups`, `POST /api/webhooks/lemonsqueezy`, `GET /api/health`.
+  - LLM adapters for OpenAI / Anthropic / Gemini (keys only from Worker secrets) with fixed ko/en/ja system prompts: no Barnum statements, evidence tags required, no AI tone; only the validated sanitized chart payload reaches the prompt.
+  - Report JSON is validated before storage (`api/_shared/reportContent.ts`): exact section ids per product, evidence tags on every claim, length limits.
+  - Resend adapter emails the unique report link after payment; the buyer email is used once and never stored.
+  - Lemon Squeezy webhook: HMAC-SHA256 timing-safe signature, `webhook_events` idempotency key, variant → product map, amount/currency re-check against `SERVER_PRICES`, refund → delete.
+  - Follow-ups: rate limits + atomic slot decrement RPC + slot restore on LLM failure.
+- **Supabase schema (`supabase/migrations/0001_sajumemo_m2.sql`)** — `reports` (hashed access token, sanitized chart snapshot only, report_json, status, followup_remaining/total, expires_at, deleted_at), `report_followups`, `webhook_events`; RLS enabled with deny-all policies for anon/authenticated; service_role only; `consume_followup_slot` / `restore_followup_slot` / `purge_expired_reports`.
+- **Setup guide** — [`docs/M2_SETUP_GUIDE.md`](docs/M2_SETUP_GUIDE.md): ① Supabase SQL ② LLM + Resend keys ③ Cloudflare Worker secrets & deploy ④ Lemon Squeezy webhook ⑤ frontend `VITE_API_BASE_URL` ⑥ verification ⑦ troubleshooting ⑧ security checklist. Examples: `api/.env.example`, `api/wrangler.toml.example`, root `.env.example`.
+
 ## Security snapshot
 
-- Strict CSP in production (`connect-src 'none'`, `script-src 'self'`), no third-party scripts or fonts.
+- Strict CSP in production (`connect-src 'none'` while no API is configured; `connect-src 'self' https://<api-origin>` once `VITE_API_BASE_URL` is built in), no third-party scripts or fonts.
 - No `dangerouslySetInnerHTML` / `eval`; all inputs length-limited and validated.
 - `buildSanitizedChartPayload()` is the only serialiser for future server-bound data — excludes nickname, email, raw birth date/time, city; tested.
 - `localStorage` holds only `sajumemo:lang` and `sajumemo:theme`.
 - Full threat model, M2 AI report contract and M3 Polar/Lemon Squeezy payment flow (HMAC webhook, server-side entitlement, DB schema): [`docs/SECURITY_ARCHITECTURE.md`](docs/SECURITY_ARCHITECTURE.md).
-- `api/` contains compile-only TypeScript stubs (no runtime, no secrets) with the same contracts and a payload allow-list validator.
+- `api/` now holds the M2 Worker implementation plus the M1 contract stubs (`checkout.ts`, `entitlements.ts`, `webhooks/polar.ts`); no secrets exist in the repository.
 
 ## Develop
 
@@ -54,7 +70,8 @@ Then Pages serves `https://tmdals6563-lgtm.github.io/sajumemo/` from `gh-pages`.
 ## QA scripts (Playwright + Pillow)
 
 ```bash
-# 159-check functional/visual pass against a built dist (ko/en/ja, 390×844 light/dark, 1280×720, 360px)
+# 214-check functional/visual pass against a built dist (ko/en/ja, 390×844 light/dark, 1280×720, 360px)
+# M1 159 + M2 sample report viewer (ko/en/ja, follow-ups 3→2→1→0, copy link, delete confirm, print CSS, offline live-link notice)
 LD_LIBRARY_PATH=/workspace/.tools/sysroot/usr/lib/x86_64-linux-gnu \
   python3 scripts/verify_site.py --url https://tmdals6563-lgtm.github.io/sajumemo/ --tag live
 
@@ -73,19 +90,23 @@ src/
   engine/__tests__/  vitest: boundary, DST, lunar, unknown time, ten gods, luck cycle, privacy contract
   content/           dayMasters (10), dayPillars (60), elements, tenGods, products, legal (4 × ko/en/ja), terms
   i18n/              UI copy (ko/en/ja) + langFromTag()
-  components/        BirthForm, PillarGrid, ElementBars, TenGodsList, EnergyCard, LockedPreview, PricingSection, CheckoutModal, …
-  pages/             HomePage, ResultPage, LegalPage
+  components/        BirthForm, PillarGrid, ElementBars, TenGodsList, EnergyCard, LockedPreview, PricingSection, CheckoutModal, ReportViewer, FollowupPanel, EvidenceBadge, …
+  report/            schema.ts (shared report contract), sampleReports.ts (on-device ko/en/ja sample), api.ts (live client)
+  pages/             HomePage, ResultPage, LegalPage, ReportPage (#/report/sample/:product, #/report/:token)
   state/             AppContext (language, theme, in-memory chart, toast, device wipe)
   styles/            global.css (design tokens, light/dark)
-api/                 M2/M3 server stubs (compile-only): checkout, webhooks/polar, reports, entitlements, _shared/
-docs/                SECURITY_ARCHITECTURE.md
+api/                 M2 Cloudflare Worker: worker.ts (router), reports.ts (handlers), webhooks/lemonsqueezy.ts,
+                     _shared/ (env, http, token, rateLimit, prompts, reportContent, llm, email, store, memoryStore),
+                     plus M3 stubs: checkout, entitlements, webhooks/polar, _shared/sanitized, _shared/types
+supabase/migrations/ 0001_sajumemo_m2.sql — tables, deny-by-default RLS, atomic follow-up RPCs
+docs/                SECURITY_ARCHITECTURE.md, M2_SETUP_GUIDE.md
 public/              favicon.svg, robots.txt
 ```
 
 ## Roadmap
 
-- **M2** — AI report API (`POST /api/reports`) fed only by `buildSanitizedChartPayload`, storage via Supabase/Postgres, report viewer and delivery.
-- **M3** — Polar / Lemon Squeezy hosted checkout, HMAC webhook → entitlement row, server-checked unlock, refunds per policy.
+- **M2 (code complete)** — AI report API, Supabase storage, follow-ups, Lemon Squeezy webhook + Resend delivery, report viewer and sample preview. Remaining: add the API keys and deploy the Worker (`docs/M2_SETUP_GUIDE.md`), then set `VITE_API_BASE_URL` and rebuild.
+- **M3** — hosted checkout button (`POST /api/checkout`) → Lemon Squeezy/Polar checkout URL, server-checked entitlement, refunds per policy.
 
 ## Notes
 

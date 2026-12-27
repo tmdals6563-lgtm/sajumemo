@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PRODUCTS, productPrice, type Product } from '../content/products';
+import { navigate } from '../router';
 import { useApp } from '../state/AppContext';
 import { CheckoutModal } from './CheckoutModal';
 
@@ -43,14 +44,24 @@ export function PricingSection() {
                   <li key={f}>{f}</li>
                 ))}
               </ul>
-              <button
-                type="button"
-                className={`btn ${featured ? 'btn-primary' : 'btn-outline'} btn-block`}
-                data-testid={`buy-${product.id}`}
-                onClick={() => setSelected(product)}
-              >
-                {t.pricingPreview}
-              </button>
+              <div className="product-actions">
+                <button
+                  type="button"
+                  className={`btn ${featured ? 'btn-primary' : 'btn-outline'} btn-block`}
+                  data-testid={`buy-${product.id}`}
+                  onClick={() => setSelected(product)}
+                >
+                  {t.pricingPreview}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-block product-sample-btn"
+                  data-testid={`sample-${product.id}`}
+                  onClick={() => navigate(`/report/sample/${product.id}`)}
+                >
+                  {t.reportSampleCta}
+                </button>
+              </div>
             </article>
           );
         })}

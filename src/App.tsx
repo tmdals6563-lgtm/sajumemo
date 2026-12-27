@@ -3,6 +3,7 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomePage } from './pages/HomePage';
 import { LegalPage } from './pages/LegalPage';
+import { ReportPage } from './pages/ReportPage';
 import { ResultPage } from './pages/ResultPage';
 import { navigate, useRoute } from './router';
 import { useApp } from './state/AppContext';
@@ -24,7 +25,14 @@ function NotFound() {
 export default function App() {
   const route = useRoute();
   const { t, toast, wipeDeviceData } = useApp();
-  const routeKey = route.name === 'legal' ? `legal:${route.key}` : route.name;
+  const routeKey =
+    route.name === 'legal'
+      ? `legal:${route.key}`
+      : route.name === 'report'
+        ? route.mode === 'sample'
+          ? `report:sample:${route.productId}`
+          : `report:live:${route.token}`
+        : route.name;
 
   // Each route starts at the top of the page (hash navigation keeps the old scroll position otherwise).
   useEffect(() => {
@@ -47,6 +55,11 @@ export default function App() {
       <Header />
       {route.name === 'home' && <HomePage />}
       {route.name === 'result' && <ResultPage />}
+      {route.name === 'report' && (
+        <ReportPage
+          route={route.mode === 'sample' ? { mode: 'sample', productId: route.productId } : { mode: 'live', token: route.token }}
+        />
+      )}
       {route.name === 'legal' && <LegalPage legalKey={route.key} />}
       {route.name === 'notfound' && <NotFound />}
       <Footer onWipe={onWipe} />

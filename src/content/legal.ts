@@ -248,7 +248,7 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
         {
           heading: '5. When AI reports arrive (M2, planned)',
           paragraphs: [
-            'When paid AI reports are introduced, we will send only the finished chart data (pillars, element counts, ten gods and so on) — never your name, email, raw birth date/time or birth city. The serialiser is buildSanitizedChartPayload in the code, and automated tests check that no raw details slip through.',
+            'When paid AI reports are introduced, we will send only the finished saju chart data (pillars, element counts, ten gods and so on) — never your name, email, raw birth date/time or birth city. The serialiser is buildSanitizedChartPayload in the code, and automated tests check that no raw details slip through.',
             'The scope, retention period and processors will be described on this page before any payment is taken.',
           ],
         },
@@ -435,7 +435,7 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
             'The year and month pillars follow the exact entry moment of the 24 solar terms, using Korea Astronomy and Space Science Institute lunar data and solar-term tables.',
             'The hour pillar uses True Solar Time: longitude correction plus the equation of time.',
             'Births in Korea reflect the legal standard time and daylight saving of the period (UTC+8:30 in 1954–1961; DST in 1948–1951, 1955–1960 and 1987–1988). Births abroad use the birth city’s time zone and daylight saving.',
-            'When the birth time is unknown, the chart is drawn with three pillars (no hour pillar), and on a solar-term day the year and month pillars follow Korean Standard Time at noon.',
+            'When the birth time is unknown, the saju chart is drawn with three pillars (no hour pillar), and on a solar-term day the year and month pillars follow Korean Standard Time at noon.',
             'Results can differ with the accuracy of the birth record, the birth place and the birth time. The luck-cycle start age is a reference value using the traditional “three days equal one year” rule.',
           ],
         },

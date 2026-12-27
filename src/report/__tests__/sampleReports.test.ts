@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { parseReportContent, parseFollowupAnswer } from '../../../api/_shared/reportContent';
+import { DAY_MASTER_CONTENT } from '../../content/dayMasters';
+import { DAY_PILLAR_CONTENT } from '../../content/dayPillars';
+import { ELEMENT_CONTENT } from '../../content/elements';
+import { LEGAL, LEGAL_KEYS } from '../../content/legal';
+import { PRODUCTS } from '../../content/products';
+import { TEN_GOD_CONTENT } from '../../content/tenGods';
+import { UI } from '../../i18n/ui';
 import { calculateChart } from '../../engine/chart';
+import { BRANCH_DATA, STEM_DATA } from '../../engine/core';
 import { buildSanitizedChartPayload } from '../../engine/payload';
 import type { BirthInput } from '../../engine/types';
 import { PRODUCT_IDS, PRODUCT_SECTIONS } from '../schema';
@@ -12,6 +20,16 @@ import {
 } from '../sampleReports';
 
 const LANGS = ['ko', 'en', 'ja'] as const;
+// Any Hangul syllable. Japanese output must not carry Korean readings such as 庚（경）.
+const HANGUL = /[\uAC00-\uD7A3]/;
+const BRAND_KO = '사주메모';
+
+function collectStrings(value: unknown, out: string[] = []): string[] {
+  if (typeof value === 'string') out.push(value);
+  else if (Array.isArray(value)) value.forEach((v) => collectStrings(v, out));
+  else if (value && typeof value === 'object') Object.values(value).forEach((v) => collectStrings(v, out));
+  return out;
+}
 
 describe('sample reports match the M2 report schema for every product and language', () => {
   for (const productId of PRODUCT_IDS) {
@@ -125,6 +143,54 @@ describe('sample follow-up answers are chart-specific and schema-valid', () => {
       const a = buildSampleFollowup(q, payload, 'ko');
       expect(a.answer).not.toContain('1998');
       expect(a.answer).not.toContain('승민');
+    }
+  });
+});
+
+describe('Japanese output carries no Korean readings (Hangul)', () => {
+  it('localised stem and branch readings are all Japanese or Hanja', () => {
+    expect(STEM_DATA.map((s) => s.ja).join('')).not.toMatch(HANGUL);
+    expect(BRANCH_DATA.map((b) => b.ja).join('')).not.toMatch(HANGUL);
+    expect(STEM_DATA.every((s) => s.ja.length > 0)).toBe(true);
+  });
+
+  it('every JA sample report has zero Hangul and reads 庚 as かのえ', () => {
+    for (const productId of PRODUCT_IDS) {
+      for (const payload of [defaultSamplePayload(), partnerSamplePayload()]) {
+        const ja = buildSampleReport(payload, partnerSamplePayload(), productId, 'ja');
+        expect(JSON.stringify(ja)).not.toMatch(HANGUL);
+      }
+    }
+    const full = buildSampleReport(defaultSamplePayload(), partnerSamplePayload(), 'full', 'ja');
+    expect(full.summary).toContain('庚（かのえ）');
+    expect(full.summary).not.toContain('庚（경）');
+    expect(full.sections[0].paragraphs.join(' ')).toContain('庚（かのえ）');
+    expect(full.sections[0].paragraphs.join(' ')).not.toContain('경');
+    const couple = buildSampleReport(defaultSamplePayload(), partnerSamplePayload(), 'couple', 'ja');
+    expect(JSON.stringify(couple)).not.toMatch(HANGUL);
+  });
+
+  it('every JA sample follow-up answer has zero Hangul', () => {
+    const payload = defaultSamplePayload();
+    const questions = ['恋愛運はどうですか', 'お金の運は？', '仕事の運勢はどうですか', '2027年の運勢は？', '健康は？', 'こんにちは'];
+    const answers = questions.map((q) => buildSampleFollowup(q, payload, 'ja'));
+    for (const a of answers) expect(JSON.stringify(a)).not.toMatch(HANGUL);
+    expect(answers[0].answer).toContain('庚（かのえ）');
+    expect(answers[5].answer).toContain('庚（かのえ）');
+  });
+
+  it('JA UI and content copy have no Hangul apart from the brand name 사주메모', () => {
+    const jaStrings = [
+      ...collectStrings(UI.ja),
+      ...collectStrings(Object.values(DAY_MASTER_CONTENT).map((c) => c.ja)),
+      ...collectStrings(Object.values(DAY_PILLAR_CONTENT).map((c) => c.ja)),
+      ...collectStrings(Object.values(ELEMENT_CONTENT).map((c) => c.ja)),
+      ...collectStrings(Object.values(TEN_GOD_CONTENT).map((c) => c.ja)),
+      ...collectStrings(PRODUCTS.map((p) => p.ja)),
+      ...collectStrings(LEGAL_KEYS.map((k) => LEGAL[k].ja)),
+    ];
+    for (const s of jaStrings) {
+      expect(s.split(BRAND_KO).join('')).not.toMatch(HANGUL);
     }
   });
 });

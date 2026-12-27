@@ -98,6 +98,7 @@ interface CycleFact {
 export interface SampleFacts {
   lang: Lang;
   dmKo: string;
+  dmJa: string;
   dmHanja: string;
   dmRoman: string;
   dmElement: ElementKey;
@@ -168,6 +169,7 @@ function computeFacts(payload: SanitizedChartPayload, lang: Lang, partnerPayload
   const facts: SampleFacts = {
     lang,
     dmKo: dm.ko,
+    dmJa: stemFromKo(dm.ko).ja,
     dmHanja: dm.hanja,
     dmRoman: dm.roman,
     dmElement: dm.element,
@@ -738,7 +740,7 @@ const JA_MONTHS: Record<ElementKey, string> = {
 };
 
 function jaSections(f: SampleFacts, p: SampleFacts | null): Record<string, SectionBody> {
-  const dm = `${f.dmHanja}（${f.dmKo}）`;
+  const dm = `${f.dmHanja}（${f.dmJa}）`;
   const strongName = elName(f.strongest, 'ja');
   const missingText = f.missing.length
     ? `${f.missing.map((e) => elName(e, 'ja')).join('・')}の気が一つもありません。`
@@ -998,7 +1000,7 @@ function sampleTitle(f: SampleFacts, p: SampleFacts | null, productId: ProductId
       return {
         title: `${f.dmCopy.title} — ${f.dpCopy.name}`,
         oneLine: `${f.dmCopy.epithet}、${f.dmCopy.keywords.join('・')}の形で立つ命式です。`,
-        summary: `${f.dmHanja}（${f.dmKo}）の日干は「${f.dmCopy.epithet}」のほうへ傾きます。五行は${elName(f.strongest, 'ja')}が${f.strongestCount}個で最も重く、${f.missing.length ? `${f.missing.map((e) => elName(e, 'ja')).join('・')}の気が欠けています` : '五つの気がそろっています'}。気質から恋愛・お金・仕事、10年の大運まで一つの流れで読みます。`,
+        summary: `${f.dmHanja}（${f.dmJa}）の日干は「${f.dmCopy.epithet}」のほうへ傾きます。五行は${elName(f.strongest, 'ja')}が${f.strongestCount}個で最も重く、${f.missing.length ? `${f.missing.map((e) => elName(e, 'ja')).join('・')}の気が欠けています` : '五つの気がそろっています'}。気質から恋愛・お金・仕事、10年の大運まで一つの流れで読みます。`,
       };
   }
 }
@@ -1210,7 +1212,7 @@ export function buildSampleFollowup(question: string, chartPayload: SanitizedCha
 
   const ja: Record<Topic, string[]> = {
     love: [
-      `${f.dmHanja}（${f.dmKo}）の日干は、関係の中で${f.officer > 0 ? '官星の形どおり、責任と礼儀を先に見ます' : '枠に当てはめるより、楽な間を先に感じます'}。相手が続けて信頼を示したときに心が開き、言葉より行動が長く残ります。`,
+      `${f.dmHanja}（${f.dmJa}）の日干は、関係の中で${f.officer > 0 ? '官星の形どおり、責任と礼儀を先に見ます' : '枠に当てはめるより、楽な間を先に感じます'}。相手が続けて信頼を示したときに心が開き、言葉より行動が長く残ります。`,
       f.wealth > 0
         ? `財星が${f.wealth}個あり、好きな人には惜しまず使うほうです。先に全部出して疲れないよう、自分の分も残してください。${elName(f.strongest, 'ja')}の気が${f.strongestCount}個と強く、感情が先に立つときは一日置いてから言葉にすると効きます。`
         : `財星がなく、相手が近づいてきたときに心が動きます。望みを一文で先に伝えてみてください。${elName(f.strongest, 'ja')}の気が${f.strongestCount}個あり自分の形が先に出るぶん、相手の速さを待つとよいでしょう。`,
@@ -1232,7 +1234,7 @@ export function buildSampleFollowup(question: string, chartPayload: SanitizedCha
       `疲れたときは${f.dmCopy.title}の形を逆に使わず、${elName(resourceEl, 'ja')}の気をそばに置いてください。${elAbsent(resourceEl, 'ja')} 睡眠は普段より三十分早く寝るだけでも回復が変わります。`,
     ],
     general: [
-      `${f.dmHanja}（${f.dmKo}）の日干は「${f.dmCopy.epithet}」のほうへ傾きます。${f.dmCopy.body[1]}`,
+      `${f.dmHanja}（${f.dmJa}）の日干は「${f.dmCopy.epithet}」のほうへ傾きます。${f.dmCopy.body[1]}`,
       'この質問だけでは少し幅が広いです。恋愛、お金、仕事、2027年の運勢のどれかで聞いていただければ、この命式に合わせてもう少し具体的に読みます。',
     ],
   };

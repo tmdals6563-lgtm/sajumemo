@@ -2,6 +2,7 @@ import { SealStamp } from './BrandMark';
 import { EvidenceBadge } from './EvidenceBadge';
 import { ELEMENT_CONTENT } from '../content/elements';
 import { TEN_GOD_CONTENT } from '../content/tenGods';
+import { branchFromKo, stemFromKo } from '../engine/core';
 import type { SanitizedChartPayload } from '../engine/payload';
 import type { Lang, PillarKey } from '../engine/types';
 import { format, useApp } from '../state/AppContext';
@@ -27,8 +28,9 @@ function PillarStrip({ chart, lang, label }: { chart: SanitizedChartPayload; lan
           <div key={p.key} className={`report-pillar ${p.key === 'day' ? 'report-pillar-day' : ''}`}>
             <span className="report-pillar-label">{labelOf(p.key)}</span>
             <strong className="report-pillar-glyph">
-              {p.stem}
-              {p.branch}
+              {lang === 'ko'
+                ? `${p.stem}${p.branch}`
+                : `${stemFromKo(p.stem).hanja}${branchFromKo(p.branch).hanja}`}
             </strong>
             <span className="report-pillar-god">{TEN_GOD_CONTENT[p.branchTenGod][lang].name}</span>
           </div>

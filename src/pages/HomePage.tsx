@@ -1,9 +1,11 @@
 import { BirthForm } from '../components/BirthForm';
 import { SealStamp } from '../components/BrandMark';
+import { ORACLE_UI } from '../oracle/oracleCopy';
 import { useApp } from '../state/AppContext';
 
 export function HomePage() {
-  const { t } = useApp();
+  const { t, lang } = useApp();
+  const o = ORACLE_UI[lang];
 
   const focusForm = (): void => {
     document.getElementById('birth-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -41,6 +43,63 @@ export function HomePage() {
           <div className="hero-form">
             <BirthForm />
           </div>
+        </div>
+      </section>
+
+      <section className="oracle-teaser" aria-labelledby="oracle-teaser-title" data-testid="home-oracles">
+        <div className="shell">
+          <header className="section-head oracle-teaser-head">
+            <span className="eyebrow">{o.homeEyebrow}</span>
+            <h2 id="oracle-teaser-title">{o.homeTitle}</h2>
+            <p className="section-sub">{o.homeLede}</p>
+          </header>
+          <ul className="oracle-teaser-list">
+            <li>
+              <a className="oracle-teaser-card" href="#/oracle/obanggi" data-testid="home-oracle-obanggi">
+                <span className="oracle-teaser-glyph" aria-hidden="true">
+                  旗
+                </span>
+                <span className="oracle-teaser-body">
+                  <strong>{o.obanggiName}</strong>
+                  <span>{o.obanggiTag}</span>
+                </span>
+                <span className="oracle-teaser-arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </li>
+            <li>
+              <a className="oracle-teaser-card" href="#/oracle/rice" data-testid="home-oracle-rice">
+                <span className="oracle-teaser-glyph" aria-hidden="true">
+                  米
+                </span>
+                <span className="oracle-teaser-body">
+                  <strong>{o.riceName}</strong>
+                  <span>{o.riceTag}</span>
+                </span>
+                <span className="oracle-teaser-arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </li>
+            <li>
+              <a className="oracle-teaser-card" href="#/oracle/yut" data-testid="home-oracle-yut">
+                <span className="oracle-teaser-glyph" aria-hidden="true">
+                  柶
+                </span>
+                <span className="oracle-teaser-body">
+                  <strong>{o.yutName}</strong>
+                  <span>{o.yutTag}</span>
+                </span>
+                <span className="oracle-teaser-arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </li>
+          </ul>
+          <a className="btn btn-outline btn-small oracle-teaser-all" href="#/oracle" data-testid="home-oracle-all">
+            {o.homeAll}
+          </a>
         </div>
       </section>
 

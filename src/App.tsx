@@ -3,8 +3,12 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomePage } from './pages/HomePage';
 import { LegalPage } from './pages/LegalPage';
+import { ObanggiPage } from './pages/ObanggiPage';
+import { OracleHubPage } from './pages/OracleHubPage';
 import { ReportPage } from './pages/ReportPage';
 import { ResultPage } from './pages/ResultPage';
+import { RicePage } from './pages/RicePage';
+import { YutPage } from './pages/YutPage';
 import { navigate, useRoute } from './router';
 import { useApp } from './state/AppContext';
 
@@ -32,7 +36,9 @@ export default function App() {
         ? route.mode === 'sample'
           ? `report:sample:${route.productId}`
           : `report:live:${route.token}`
-        : route.name;
+        : route.name === 'oracle'
+          ? `oracle:${route.kind ?? 'hub'}`
+          : route.name;
 
   // Each route starts at the top of the page (hash navigation keeps the old scroll position otherwise).
   useEffect(() => {
@@ -55,6 +61,10 @@ export default function App() {
       <Header />
       {route.name === 'home' && <HomePage />}
       {route.name === 'result' && <ResultPage />}
+      {route.name === 'oracle' && route.kind === null && <OracleHubPage />}
+      {route.name === 'oracle' && route.kind === 'obanggi' && <ObanggiPage />}
+      {route.name === 'oracle' && route.kind === 'rice' && <RicePage />}
+      {route.name === 'oracle' && route.kind === 'yut' && <YutPage />}
       {route.name === 'report' && (
         <ReportPage
           route={route.mode === 'sample' ? { mode: 'sample', productId: route.productId } : { mode: 'live', token: route.token }}

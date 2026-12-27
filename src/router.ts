@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { LEGAL_KEYS, type LegalKey } from './content/legal';
 import { PRODUCT_IDS, type ProductId } from './report/schema';
 
+export type OracleKind = 'obanggi' | 'rice' | 'yut';
+
 export type Route =
   | { name: 'home' }
   | { name: 'result' }
+  | { name: 'oracle'; kind: OracleKind | null }
   | { name: 'report'; mode: 'sample'; productId: ProductId }
   | { name: 'report'; mode: 'live'; token: string }
   | { name: 'legal'; key: LegalKey }
@@ -13,6 +16,8 @@ export type Route =
 export type RoutePath =
   | '/'
   | '/result'
+  | '/oracle'
+  | `/oracle/${OracleKind}`
   | `/legal/${LegalKey}`
   | `/report/sample/${ProductId}`
   | `/report/${string}`;
@@ -21,6 +26,11 @@ export function parseRoute(hash: string): Route {
   const clean = hash.replace(/^#/, '').replace(/\/+$/, '');
   if (clean === '' || clean === '/') return { name: 'home' };
   if (clean === '/result') return { name: 'result' };
+  if (clean === '/oracle') return { name: 'oracle', kind: null };
+  const oracleMatch = /^\/oracle\/([a-z]+)$/.exec(clean);
+  if (oracleMatch && ['obanggi', 'rice', 'yut'].includes(oracleMatch[1])) {
+    return { name: 'oracle', kind: oracleMatch[1] as OracleKind };
+  }
   const legalMatch = /^\/legal\/([a-z]+)$/.exec(clean);
   if (legalMatch && (LEGAL_KEYS as string[]).includes(legalMatch[1])) {
     return { name: 'legal', key: legalMatch[1] as LegalKey };

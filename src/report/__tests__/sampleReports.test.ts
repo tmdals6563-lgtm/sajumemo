@@ -194,3 +194,47 @@ describe('Japanese output carries no Korean readings (Hangul)', () => {
     }
   });
 });
+
+describe('sample reports are written in plain language (누가 봐도 쉽게)', () => {
+  it('explains jargon right where it appears in ko / en / ja', () => {
+    const ko = buildSampleReport(defaultSamplePayload(), partnerSamplePayload(), 'full', 'ko');
+    expect(ko.summary).toContain('庚(경) 일간(나를 나타내는 중심 글자)');
+    const koText = collectStrings(ko).join(' ');
+    expect(koText).toContain('오행(목·화·토·금·수 다섯 기운)');
+    expect(koText).toContain('십신(일간과 다른 글자의 관계를 열 가지 이름으로 나눈 것)');
+    expect(koText).toContain('대운(10년마다 바뀌는 큰 운의 흐름)');
+    expect(koText).toContain('일주)');
+    expect(koText).toContain('관성(나를 바르게 잡아 주는 책임의 별)');
+
+    const ja = buildSampleReport(defaultSamplePayload(), partnerSamplePayload(), 'full', 'ja');
+    expect(ja.summary).toContain('庚（かのえ）の日干（自分を表す中心の一字）');
+    const jaText = collectStrings(ja).join(' ');
+    expect(jaText).toContain('五行（木・火・土・金・水の五つの気）');
+    expect(jaText).toContain('通変星（日干とほかの文字の関係を表す十の星）');
+    expect(jaText).toContain('大運（10年ごとに変わる大きな運の流れ）');
+    expect(jaText).toContain('甲寅（きのえとら）');
+    expect(jaText).toContain('官星（自分を律する責任の星）');
+
+    const en = buildSampleReport(defaultSamplePayload(), partnerSamplePayload(), 'full', 'en');
+    const enText = collectStrings(en).join(' ');
+    expect(enText).toContain('Day Master (the character at the centre of your chart)');
+    expect(enText).toContain('ten gods (ten relationship labels between your Day Master and the other characters)');
+    expect(enText).toContain('luck cycle (a ten-year current that changes every ten years)');
+    expect(enText).toContain('officer stars (the star of responsibility and order)');
+  });
+
+  it('keeps paragraphs clean (no double spaces) and short in every product and language', () => {
+    for (const productId of PRODUCT_IDS) {
+      for (const lang of LANGS) {
+        const report = buildSampleReport(defaultSamplePayload(), partnerSamplePayload(), productId, lang);
+        for (const section of report.sections) {
+          for (const para of section.paragraphs) {
+            expect(para).not.toMatch(/ {2,}/);
+            expect(para.trim()).toBe(para);
+            expect(para.length).toBeLessThan(700);
+          }
+        }
+      }
+    }
+  });
+});

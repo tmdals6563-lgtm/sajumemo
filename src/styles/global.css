@@ -2470,6 +2470,12 @@ html[lang='ja'] .badge {
   flex-wrap: wrap;
   gap: 6px;
 }
+.report-chart-hint {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
 .report-el-chip {
   display: inline-flex;
   align-items: center;

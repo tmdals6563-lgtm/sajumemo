@@ -101,6 +101,7 @@ export function ReportViewer({ content, chart, partnerChart, lang, productName }
           <span className="eyebrow">{t.reportChartLabel}</span>
           <PillarStrip chart={chart} lang={lang} />
           {hasPartner && partnerChart && <PillarStrip chart={partnerChart} lang={lang} />}
+          <p className="report-chart-hint">{t.reportChartHint}</p>
           <div className="report-elements">
             {(Object.keys(chart.elements.counts) as Array<keyof typeof chart.elements.counts>).map((el) => (
               <span key={el} className={`report-el-chip el-${el}`}>

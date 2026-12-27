@@ -57,6 +57,12 @@ function isOneOf<T extends string>(value: unknown, list: readonly T[]): value is
   return typeof value === 'string' && (list as readonly string[]).includes(value);
 }
 
+function assertShortText(value: unknown, max: number, where: string): void {
+  if (typeof value !== 'string' || value.length === 0 || value.length > max) {
+    throw new PayloadRejectedError(`Bad ${where}.`);
+  }
+}
+
 /** Validates the sanitized chart payload. Throws PayloadRejectedError on any personal-data field. */
 export function assertSanitizedChartPayload(input: unknown): void {
   if (!isRecord(input)) throw new PayloadRejectedError('Payload must be an object.');
@@ -70,9 +76,13 @@ export function assertSanitizedChartPayload(input: unknown): void {
 
   // dayMaster
   if (!isRecord(input.dayMaster)) throw new PayloadRejectedError('dayMaster missing.');
-  assertExactKeys(input.dayMaster, ['ko', 'hanja', 'roman', 'element', 'yinYang'], 'dayMaster');
+  assertExactKeys(input.dayMaster, ['ko', 'hanja', 'ja', 'roman', 'element', 'yinYang'], 'dayMaster');
   if (!isOneOf(input.dayMaster.element, ELEMENTS)) throw new PayloadRejectedError('Bad dayMaster.element.');
   if (!isOneOf(input.dayMaster.yinYang, ['yang', 'yin'] as const)) throw new PayloadRejectedError('Bad dayMaster.yinYang.');
+  assertShortText(input.dayMaster.ko, 2, 'dayMaster.ko');
+  assertShortText(input.dayMaster.hanja, 2, 'dayMaster.hanja');
+  assertShortText(input.dayMaster.ja, 8, 'dayMaster.ja');
+  assertShortText(input.dayMaster.roman, 16, 'dayMaster.roman');
 
   // pillars
   if (!Array.isArray(input.pillars)) throw new PayloadRejectedError('pillars must be an array.');
@@ -82,7 +92,19 @@ export function assertSanitizedChartPayload(input: unknown): void {
     if (!isRecord(pillar)) throw new PayloadRejectedError('Bad pillar.');
     assertExactKeys(
       pillar,
-      ['key', 'stem', 'branch', 'stemElement', 'branchElement', 'stemTenGod', 'branchTenGod'],
+      [
+        'key',
+        'stem',
+        'branch',
+        'stemHanja',
+        'branchHanja',
+        'stemJa',
+        'branchJa',
+        'stemElement',
+        'branchElement',
+        'stemTenGod',
+        'branchTenGod',
+      ],
       'pillar',
     );
     if (!isOneOf(pillar.key, PILLAR_KEYS)) throw new PayloadRejectedError('Bad pillar.key.');
@@ -93,9 +115,12 @@ export function assertSanitizedChartPayload(input: unknown): void {
       throw new PayloadRejectedError('Bad stemTenGod.');
     }
     if (!isOneOf(pillar.branchTenGod, TEN_GODS)) throw new PayloadRejectedError('Bad branchTenGod.');
-    if (typeof pillar.stem !== 'string' || pillar.stem.length > 2 || typeof pillar.branch !== 'string' || pillar.branch.length > 2) {
-      throw new PayloadRejectedError('Bad pillar stem/branch.');
-    }
+    assertShortText(pillar.stem, 2, 'pillar.stem');
+    assertShortText(pillar.branch, 2, 'pillar.branch');
+    assertShortText(pillar.stemHanja, 2, 'pillar.stemHanja');
+    assertShortText(pillar.branchHanja, 2, 'pillar.branchHanja');
+    assertShortText(pillar.stemJa, 8, 'pillar.stemJa');
+    assertShortText(pillar.branchJa, 8, 'pillar.branchJa');
   }
 
   // elements
@@ -137,6 +162,11 @@ export function assertSanitizedChartPayload(input: unknown): void {
     throw new PayloadRejectedError('Bad luck.cycles.');
   }
   for (const cycle of input.luck.cycles) {
-    if (typeof cycle !== 'string' || cycle.length > 2) throw new PayloadRejectedError('Bad luck cycle pillar.');
+    if (!isRecord(cycle)) throw new PayloadRejectedError('Bad luck cycle pillar.');
+    assertExactKeys(cycle, ['ko', 'hanja', 'ja', 'roman'], 'luck.cycles[]');
+    assertShortText(cycle.ko, 2, 'luck.cycles[].ko');
+    assertShortText(cycle.hanja, 2, 'luck.cycles[].hanja');
+    assertShortText(cycle.ja, 12, 'luck.cycles[].ja');
+    assertShortText(cycle.roman, 24, 'luck.cycles[].roman');
   }
 }

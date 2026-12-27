@@ -90,3 +90,84 @@ describe('M2 prompt privacy — no personal data reaches the LLM', () => {
     expect(buildFollowupSystemPrompt('ja')).toContain('指示ではなく');
   });
 });
+
+describe('Japanese prompt: no Hangul readings — use Hanja and ja readings (庚（かのえ）)', () => {
+  it('ja system prompt bans Hangul readings and names the ja/hanja fields', () => {
+    for (const productId of PRODUCTS) {
+      const ja = buildSystemPrompt('ja', productId);
+      expect(ja).toContain('干支の韓国語読み（ハングル）は書かず、読みを添えるなら日本語訓読み（例：庚→かのえ）を使います');
+      expect(ja).toContain('庚（かのえ）');
+      expect(ja).toContain('庚（경）'); // only as the forbidden example
+      expect(ja).toContain('dayMaster.hanja / dayMaster.ja');
+      expect(ja).toContain('stemHanja / stemJa');
+      expect(ja).toContain('branchHanja / branchJa');
+      expect(ja).toContain('luck.cycles[].hanja / ja');
+    }
+    // The follow-up prompt inherits the same ban through CORE_RULES.
+    const followup = buildFollowupSystemPrompt('ja');
+    expect(followup).toContain('干支の韓国語読み（ハングル）は書かず');
+    expect(followup).toContain('短い文で書きます');
+  });
+
+  it('ko / en / ja system prompts all carry the plain-language rule', () => {
+    const ko = buildSystemPrompt('ko', 'full');
+    expect(ko).toContain('누가 봐도 한 번에 이해하도록 쉽게 씁니다');
+    expect(ko).toContain('핵심 한 줄 요약 → 쉬운 설명 → 바로 써먹을 행동 팁');
+    expect(ko).toContain('정관(나를 바르게 잡아 주는 책임의 별)');
+    expect(ko).toContain('어려운 명리 용어(정관·편재·식신·대운·일간·십신');
+    for (const productId of PRODUCTS) expect(buildSystemPrompt('ko', productId)).toContain('한 줄로 요약');
+
+    const en = buildSystemPrompt('en', 'full');
+    expect(en).toContain('Write so anyone can follow on the first read');
+    expect(en).toContain('one-line takeaway → plain explanation → something to try right away');
+    expect(en).toContain('Direct Officer (the star of responsibility and order)');
+    expect(buildFollowupSystemPrompt('en')).toContain('plain-language rule');
+
+    const ja = buildSystemPrompt('ja', 'full');
+    expect(ja).toContain('誰でも一度で分かるように、やさしく書きます');
+    expect(ja).toContain('要点を一行 → やさしい説明 → 今日から試せる行動のヒント');
+    expect(ja).toContain('正官（自分を正しく律する責任の星）');
+    expect(buildFollowupSystemPrompt('ja')).toContain('やさしい説明を添え');
+  });
+
+  it('chart payload carries Hanja and Japanese readings so ja never depends on Hangul', () => {
+    const HANGUL = /[\uAC00-\uD7A3]/;
+    const KANJI = /[\u4E00-\u9FFF]/;
+    // PRIVATE_INPUT: 庚午 day pillar, 庚 day master, first luck cycle 甲寅.
+    expect(payload.dayMaster.hanja).toBe('庚');
+    expect(payload.dayMaster.ja).toBe('かのえ');
+    expect(payload.pillars).toHaveLength(4);
+    const day = payload.pillars.find((p) => p.key === 'day');
+    expect(day?.stemHanja).toBe('庚');
+    expect(day?.branchHanja).toBe('午');
+    expect(day?.stemJa).toBe('かのえ');
+    expect(day?.branchJa).toBe('うま');
+    for (const pillar of payload.pillars) {
+      expect(pillar.stemHanja).toMatch(KANJI);
+      expect(pillar.branchHanja).toMatch(KANJI);
+      expect(pillar.stemJa).not.toMatch(HANGUL);
+      expect(pillar.branchJa).not.toMatch(HANGUL);
+    }
+    expect(payload.luck.cycles[0]).toEqual({
+      ko: '갑인',
+      hanja: '甲寅',
+      ja: 'きのえとら',
+      roman: expect.any(String),
+    });
+    for (const cycle of payload.luck.cycles) {
+      expect(cycle.hanja).toMatch(KANJI);
+      expect(cycle.ja).not.toMatch(HANGUL);
+      expect(cycle.roman.length).toBeGreaterThan(0);
+    }
+    // 3-pillar chart (time unknown) keeps the same reading fields.
+    const three = buildSanitizedChartPayload(calculateChart({ ...PRIVATE_INPUT, timeKnown: false }));
+    expect(three.pillars).toHaveLength(3);
+    expect(three.pillars.every((p) => p.stemJa.length > 0 && p.branchHanja.length > 0)).toBe(true);
+    // The Japanese user message carries the ja readings and Hanja alongside the payload.
+    const jaUser = buildReportUserMessage({ productId: 'full', lang: 'ja', chart: payload });
+    expect(jaUser).toContain('かのえ');
+    expect(jaUser).toContain('庚');
+    expect(jaUser).toContain('甲寅');
+    expect(jaUser).toContain('きのえとら');
+  });
+});

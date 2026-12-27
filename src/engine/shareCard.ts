@@ -8,7 +8,7 @@ export const SHARE_CARD_COLORS = {
   paperWarm: '#EDE4D3',
   ink: '#1F1D1A',
   soft: '#57524A',
-  muted: '#756F64',
+  muted: '#6E685D',
   line: 'rgba(31, 29, 26, 0.22)',
   seal: '#9D3C2C',
   ivory: '#F8F3E9',
@@ -107,7 +107,6 @@ export function drawShareCard(
   if (!ctx) return;
 
   const story = ratio === '9:16';
-  const k = story ? 1 : 0.92; // global scale for the feed format
 
   // Paper background
   const grad = ctx.createLinearGradient(0, 0, W, H);
@@ -123,21 +122,27 @@ export function drawShareCard(
   ctx.lineWidth = 2;
   ctx.strokeRect(frame, frame, W - frame * 2, H - frame * 2);
 
-  // Header
+  // ---- Header
   const pad = story ? 104 : 86;
-  drawBrandMark(ctx, pad, pad + 4, 58 * k + 4);
+  drawBrandMark(ctx, pad, pad + 4, story ? 62 : 58);
   ctx.fillStyle = SHARE_CARD_COLORS.ink;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = font(700, 36, 'serif');
-  ctx.fillText('SajuMemo', pad + 78, pad + 40);
+  ctx.font = font(700, story ? 38 : 36, 'serif');
+  ctx.fillText('SajuMemo', pad + (story ? 82 : 78), pad + 40);
   ctx.font = font(400, 22, 'sans');
   ctx.fillStyle = SHARE_CARD_COLORS.muted;
-  ctx.fillText(lang === 'ko' ? '사주메모 · K-Saju note' : '사주메모 · K-Saju note', pad + 78, pad + 70);
+  ctx.fillText('사주메모 · K-Saju note', pad + (story ? 82 : 78), pad + 70);
 
   ctx.font = font(600, 21, 'sans');
   ctx.fillStyle = SHARE_CARD_COLORS.muted;
-  spacedText(ctx, lang === 'ko' ? '에너지 카드' : 'ENERGY CARD', W - pad, pad + 42, 5, 'right');
+  spacedText(ctx, lang === 'ko' ? '에너지 카드' : 'ENERGY CARD', W - pad, pad + 38, 5, 'right');
+  if (chart.nickname) {
+    ctx.font = font(500, story ? 30 : 26, 'sans');
+    ctx.fillStyle = SHARE_CARD_COLORS.seal;
+    ctx.textAlign = 'right';
+    ctx.fillText(`for ${chart.nickname}`, W - pad, pad + (story ? 84 : 76));
+  }
 
   const dm = chart.dayMaster;
   const dmContent = DAY_MASTER_CONTENT[dm.ko]?.[lang];
@@ -153,30 +158,22 @@ export function drawShareCard(
       ? `${dm.hanja} ${dm.ko} · ${polarityLabel}의 ${elName(dm.element)}`
       : `${dm.hanja} ${dm.roman} · ${polarityLabel} ${elName(dm.element)}`;
 
-  // Vertical anchors differ between the feed and story formats.
-  const sealSize = story ? 330 : 250;
-  const sealTop = story ? 370 : 196;
+  // ---- Layout anchors (1080×1080 feed vs 1080×1920 story)
+  const sealSize = story ? 320 : 176;
+  const sealTop = story ? 356 : 198;
   const cx = W / 2;
   const sealLeft = cx - sealSize / 2;
+  const sealCx = cx;
+  const sealCy = sealTop + sealSize / 2;
 
-  // Soft concentric rings behind the seal
-  ctx.save();
-  ctx.strokeStyle = 'rgba(157, 60, 44, 0.13)';
-  ctx.lineWidth = 2;
-  [sealSize * 0.78, sealSize * 0.94].forEach((r) => {
-    ctx.beginPath();
-    ctx.arc(cx, sealTop + sealSize / 2, r, 0, Math.PI * 2);
-    ctx.stroke();
-  });
-  ctx.restore();
-
-  // Nickname (optional)
-  if (chart.nickname) {
-    ctx.font = font(500, story ? 30 : 27, 'sans');
-    ctx.fillStyle = SHARE_CARD_COLORS.seal;
-    ctx.textAlign = 'center';
-    ctx.fillText(`for ${chart.nickname}`, cx, sealTop - (story ? 44 : 36));
-  }
+  // Soft radial halo behind the seal (no outline rings: they would cross the text below)
+  const halo = ctx.createRadialGradient(sealCx, sealCy, sealSize * 0.45, sealCx, sealCy, sealSize * 1.25);
+  halo.addColorStop(0, 'rgba(157, 60, 44, 0.13)');
+  halo.addColorStop(1, 'rgba(157, 60, 44, 0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(sealCx, sealCy, sealSize * 1.25, 0, Math.PI * 2);
+  ctx.fill();
 
   // Seal with Day Master hanja
   ctx.save();
@@ -187,39 +184,41 @@ export function drawShareCard(
   ctx.fillStyle = SHARE_CARD_COLORS.seal;
   ctx.fill();
   ctx.restore();
-  roundRect(ctx, sealLeft + 12, sealTop + 12, sealSize - 24, sealSize - 24, sealSize * 0.1);
+  roundRect(ctx, sealLeft + 10, sealTop + 10, sealSize - 20, sealSize - 20, sealSize * 0.1);
   ctx.strokeStyle = 'rgba(248, 243, 233, 0.55)';
-  ctx.lineWidth = 3;
+  ctx.lineWidth = story ? 3 : 2.5;
   ctx.stroke();
   ctx.fillStyle = SHARE_CARD_COLORS.ivory;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = font(700, sealSize * 0.58, 'serif');
-  ctx.fillText(dm.hanja, cx, sealTop + sealSize / 2 + sealSize * 0.02);
+  ctx.fillText(dm.hanja, cx, sealCy + sealSize * 0.02);
   ctx.textBaseline = 'alphabetic';
 
-  let y = sealTop + sealSize + (story ? 96 : 78);
-
-  // Day master line
+  // ---- Day master line, title, epithet, day pillar
+  const dmLineY = sealTop + sealSize + (story ? 96 : 62);
   ctx.textAlign = 'center';
-  ctx.font = font(600, story ? 32 : 28, 'sans');
+  ctx.font = font(600, story ? 32 : 27, 'sans');
   ctx.fillStyle = SHARE_CARD_COLORS.seal;
-  spacedText(ctx, dmLine, cx, y, story ? 4 : 3, 'center');
+  spacedText(ctx, dmLine, cx, dmLineY, story ? 4 : 3, 'center');
 
-  y += story ? 96 : 82;
+  const titleY = dmLineY + (story ? 104 : 78);
   ctx.fillStyle = SHARE_CARD_COLORS.ink;
-  ctx.font = font(700, story ? 86 : 70, 'serif');
-  ctx.fillText(dmTitle, cx, y);
+  ctx.font = font(700, story ? 84 : 64, 'serif');
+  ctx.fillText(dmTitle, cx, titleY);
 
+  let y = titleY;
   if (dmEpithet) {
-    y += story ? 56 : 46;
+    y += story ? 56 : 40;
     ctx.fillStyle = SHARE_CARD_COLORS.soft;
-    ctx.font = `italic 400 ${story ? 34 : 29}px ${SERIF}`;
+    ctx.font = `italic 400 ${story ? 34 : 28}px ${SERIF}`;
     ctx.fillText(dmEpithet, cx, y);
+  } else {
+    y += story ? 56 : 40;
   }
 
-  y += story ? 84 : 68;
-  ctx.font = font(500, story ? 34 : 29, 'sans');
+  y += story ? 82 : 48;
+  ctx.font = font(500, story ? 33 : 27, 'sans');
   ctx.fillStyle = SHARE_CARD_COLORS.soft;
   const dayLine =
     lang === 'ko'
@@ -227,23 +226,20 @@ export function drawShareCard(
       : `${chart.dayPillar.roman} · ${pillarContent?.name ?? chart.dayPillar.roman}`;
   ctx.fillText(dayLine, cx, y);
 
-  // Five elements
-  const barsTop = story ? y + 110 : y + 84;
-  const barsHeight = story ? 300 : 150;
+  // ---- Five elements
+  const barsTop = y + (story ? 104 : 36);
   const barsLeft = story ? 130 : 116;
   const barsRight = story ? W - 130 : W - 116;
   const colW = (barsRight - barsLeft) / 5;
   const barW = story ? 74 : 58;
-  const maxBarH = barsHeight - (story ? 96 : 78);
+  const maxBarH = story ? 210 : 104;
+  const baseY = barsTop + maxBarH;
 
-  ctx.save();
   ELEMENT_ORDER.forEach((el, i) => {
     const colCx = barsLeft + colW * i + colW / 2;
     const ratioVal = chart.elements.ratios[el];
-    const count = chart.elements.counts[el];
     const h = Math.max(8, Math.round(maxBarH * ratioVal));
     const bx = colCx - barW / 2;
-    const baseY = barsTop + maxBarH;
     // track
     ctx.fillStyle = 'rgba(31, 29, 26, 0.07)';
     roundRect(ctx, bx, barsTop, barW, maxBarH, barW / 2);
@@ -252,36 +248,37 @@ export function drawShareCard(
     ctx.fillStyle = SHARE_CARD_COLORS.elements[el];
     roundRect(ctx, bx, baseY - h, barW, h, barW / 2);
     ctx.fill();
-    // label (hanja + name)
-    ctx.fillStyle = SHARE_CARD_COLORS.ink;
+    // label (hanja + name pct)
     ctx.textAlign = 'center';
-    ctx.font = font(700, story ? 34 : 28, 'serif');
-    ctx.fillText(ELEMENT_CONTENT[el][lang].hanja, colCx, baseY + (story ? 58 : 46));
-    ctx.font = font(500, story ? 25 : 21, 'sans');
+    ctx.fillStyle = SHARE_CARD_COLORS.ink;
+    ctx.font = font(700, story ? 33 : 27, 'serif');
+    ctx.fillText(ELEMENT_CONTENT[el][lang].hanja, colCx, baseY + (story ? 58 : 42));
+    ctx.font = font(500, story ? 24 : 20, 'sans');
     ctx.fillStyle = SHARE_CARD_COLORS.muted;
-    ctx.fillText(`${ELEMENT_CONTENT[el][lang].name} ${Math.round(ratioVal * 100)}%`, colCx, baseY + (story ? 94 : 74));
-    void count;
+    ctx.fillText(
+      `${ELEMENT_CONTENT[el][lang].name} ${Math.round(ratioVal * 100)}%`,
+      colCx,
+      baseY + (story ? 94 : 72),
+    );
   });
-  ctx.restore();
 
-  // Keywords
-  const kwY = barsTop + maxBarH + (story ? 210 : 150);
+  // ---- Keywords
+  const kwY = baseY + (story ? 236 : 128);
   if (keywords.length) {
     ctx.textAlign = 'center';
-    ctx.font = font(500, story ? 36 : 30, 'serif');
+    ctx.font = font(500, story ? 36 : 29, 'serif');
     ctx.fillStyle = SHARE_CARD_COLORS.ink;
-    const joiner = lang === 'ko' ? '  ·  ' : '  ·  ';
-    ctx.fillText(keywords.join(joiner), cx, kwY);
+    ctx.fillText(keywords.join('  ·  '), cx, kwY);
   }
 
   if (story && pillarContent) {
     ctx.textAlign = 'center';
     ctx.font = `italic 400 30px ${SERIF}`;
     ctx.fillStyle = SHARE_CARD_COLORS.muted;
-    wrapText(ctx, pillarContent.line, cx, kwY + 120, W - 260, 46);
+    wrapText(ctx, pillarContent.line, cx, kwY + 112, W - 260, 46);
   }
 
-  // Footer
+  // ---- Footer
   const footY = H - (story ? 122 : 84);
   ctx.strokeStyle = SHARE_CARD_COLORS.line;
   ctx.lineWidth = 2;
@@ -311,7 +308,7 @@ function wrapText(
   maxWidth: number,
   lineHeight: number,
 ): void {
-  const words = langSplit(text);
+  const words = text.split(/\s+/).filter(Boolean);
   let line = '';
   let cursorY = y;
   for (const w of words) {
@@ -325,11 +322,6 @@ function wrapText(
     }
   }
   if (line) ctx.fillText(line, cx, cursorY);
-}
-
-/** Korean wraps better on spaces; English the same. */
-function langSplit(text: string): string[] {
-  return text.split(/\s+/).filter(Boolean);
 }
 
 export function renderShareCardToBlob(

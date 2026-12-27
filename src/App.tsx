@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomePage } from './pages/HomePage';
@@ -23,6 +24,12 @@ function NotFound() {
 export default function App() {
   const route = useRoute();
   const { t, toast, wipeDeviceData } = useApp();
+  const routeKey = route.name === 'legal' ? `legal:${route.key}` : route.name;
+
+  // Each route starts at the top of the page (hash navigation keeps the old scroll position otherwise).
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [routeKey]);
 
   const onWipe = (): void => {
     const hadChart = wipeDeviceData();

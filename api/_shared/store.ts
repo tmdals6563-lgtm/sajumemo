@@ -80,6 +80,8 @@ export interface ReportStore {
   updateReport(id: string, patch: Partial<ReportRow>, expectedStatus?: ReportStatus): Promise<ReportRow | null>;
   /** Hard delete; report_followups rows go with it via ON DELETE CASCADE. */
   deleteReport(id: string): Promise<void>;
+  /** Number of report rows created with this provider_event_id (free daily IP-hash quota). */
+  countReportsByProviderEventId(providerEventId: string): Promise<number>;
   listFollowups(reportId: string): Promise<FollowupRow[]>;
   insertFollowup(
     reportId: string,
@@ -194,6 +196,31 @@ export function createSupabaseStore(env: Env, fetchImpl: FetchLike = fetch): Rep
 
     async deleteReport(id) {
       await request(`reports?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+    },
+
+    async countReportsByProviderEventId(providerEventId) {
+      // HEAD + Prefer: count=exact → Content-Range like "0-4/12" (or "*/0" when empty).
+      const q = `reports?provider_event_id=eq.${encodeURIComponent(providerEventId)}&select=id`;
+      let res: Response;
+      try {
+        res = await fetchImpl(`${base}/${q}`, {
+          method: 'HEAD',
+          headers: {
+            apikey: key,
+            authorization: `Bearer ${key}`,
+            prefer: 'count=exact',
+          },
+        });
+      } catch (error) {
+        throw new SupabaseError(502, `Database unreachable: ${error instanceof Error ? error.name : 'network'}`);
+      }
+      if (!res.ok) throw new SupabaseError(res.status, `Database responded ${res.status}.`);
+      const range = res.headers.get('content-range') ?? '';
+      const total = Number(range.split('/')[1]);
+      if (!Number.isFinite(total) || total < 0) {
+        throw new SupabaseError(500, 'Database count response was missing Content-Range.');
+      }
+      return total;
     },
 
     async listFollowups(reportId) {

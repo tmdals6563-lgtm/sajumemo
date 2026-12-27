@@ -17,10 +17,12 @@ SITE_URL = "https://tmdals6563-lgtm.github.io/sajumemo"
 # Days a report is kept before it expires (410).
 REPORT_TTL_DAYS = "30"
 # Which LLM to call when several keys exist: openai | anthropic | gemini
-LLM_PROVIDER = "openai"
-OPENAI_MODEL = "gpt-4.1-mini"
+LLM_PROVIDER = "gemini"
+# OPENAI_MODEL = "gpt-4.1-mini"
 # ANTHROPIC_MODEL = "claude-sonnet-4-5"
-# GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.8-flash"
+# Free public AI report quota per IP hash per KST day (POST /api/reports/free). Default 5.
+FREE_REPORT_DAILY_LIMIT = "5"
 
 # Lemon Squeezy variant id → product map (copy from the Lemon Squeezy product page).
 LEMONSQUEEZY_VARIANT_ID_NEWYEAR2027 = ""

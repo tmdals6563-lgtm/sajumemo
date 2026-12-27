@@ -105,6 +105,38 @@ describe('SupabaseReportStore (PostgREST request shapes)', () => {
     expect(typeof body.answered_at).toBe('string');
   });
 
+  it('counts free rows by provider_event_id with a HEAD + Prefer: count=exact request', async () => {
+    const seen: Array<{ url: string; method: string; headers: Record<string, string> }> = [];
+    const fetchImpl = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      const headers: Record<string, string> = {};
+      new Headers(init?.headers).forEach((v, k) => {
+        headers[k] = v;
+      });
+      seen.push({ url, method: (init?.method ?? 'GET').toUpperCase(), headers });
+      return new Response(null, { status: 200, headers: { 'content-range': '0-4/5' } });
+    };
+    const store = createSupabaseStore(ENV, fetchImpl);
+    const marker = 'free-ip:2026-12-27:0123456789abcdef0123456789abcdef';
+    expect(await store.countReportsByProviderEventId(marker)).toBe(5);
+    expect(seen.length).toBe(1);
+    expect(seen[0].method).toBe('HEAD');
+    expect(seen[0].url).toBe(
+      `https://proj.supabase.co/rest/v1/reports?provider_event_id=eq.${encodeURIComponent(marker)}&select=id`,
+    );
+    expect(seen[0].headers.prefer).toBe('count=exact');
+    expect(seen[0].headers.apikey).toBe('service-role-test-key');
+
+    const emptyFetch = async (): Promise<Response> =>
+      new Response(null, { status: 200, headers: { 'content-range': '*/0' } });
+    expect(await createSupabaseStore(ENV, emptyFetch).countReportsByProviderEventId(marker)).toBe(0);
+
+    const brokenFetch = async (): Promise<Response> => new Response(null, { status: 200 });
+    await expect(createSupabaseStore(ENV, brokenFetch).countReportsByProviderEventId(marker)).rejects.toBeInstanceOf(
+      SupabaseError,
+    );
+  });
+
   it('surfaces database errors as SupabaseError', async () => {
     const { fetchImpl } = makeFetch([{ status: 500, body: { message: 'boom' } }]);
     const store = createSupabaseStore(ENV, fetchImpl);

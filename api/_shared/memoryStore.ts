@@ -5,6 +5,7 @@
  * callers can never drive the count below zero.
  */
 import type { ReportContent } from '../../src/report/schema';
+import { SupabaseError } from './store';
 import type {
   FollowupRow,
   FollowupStatus,
@@ -81,6 +82,14 @@ export function createMemoryStore(now: () => number = Date.now): MemoryStore {
     },
 
     async insertReport(row) {
+      // Mirror the unique index on reports(provider_order_id) where not null.
+      if (row.provider_order_id) {
+        for (const existing of reports.values()) {
+          if (existing.provider_order_id === row.provider_order_id) {
+            throw new SupabaseError(409, 'duplicate provider_order_id');
+          }
+        }
+      }
       const full = seedReport(row);
       return { ...full };
     },
@@ -97,6 +106,12 @@ export function createMemoryStore(now: () => number = Date.now): MemoryStore {
     async deleteReport(id) {
       reports.delete(id);
       for (const [fid, f] of followups) if (f.report_id === id) followups.delete(fid);
+    },
+
+    async countReportsByProviderEventId(providerEventId) {
+      let n = 0;
+      for (const row of reports.values()) if (row.provider_event_id === providerEventId) n += 1;
+      return n;
     },
 
     async listFollowups(reportId) {

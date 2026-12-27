@@ -36,11 +36,20 @@ export interface Env {
   SITE_URL?: string;
   /** Days a report is kept before expiring (410). Default 30. */
   REPORT_TTL_DAYS?: string;
+
+  /** Free public AI reports allowed per IP per day (KST calendar day). Default 5. */
+  FREE_REPORT_DAILY_LIMIT?: string;
 }
 
 export const DEFAULT_ALLOWED_ORIGINS = 'https://tmdals6563-lgtm.github.io';
 export const DEFAULT_SITE_URL = 'https://tmdals6563-lgtm.github.io/sajumemo';
 export const DEFAULT_TTL_DAYS = 30;
+export const DEFAULT_FREE_REPORT_DAILY_LIMIT = 5;
+
+export function freeReportDailyLimit(env: Env): number {
+  const n = Number(env.FREE_REPORT_DAILY_LIMIT);
+  return Number.isFinite(n) && n >= 1 && n <= 100 ? Math.floor(n) : DEFAULT_FREE_REPORT_DAILY_LIMIT;
+}
 
 export function ttlDays(env: Env): number {
   const n = Number(env.REPORT_TTL_DAYS);

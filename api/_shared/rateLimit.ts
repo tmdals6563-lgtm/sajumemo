@@ -37,6 +37,18 @@ export function checkRateLimit(key: string, limit: number, windowMs: number, now
   return { allowed: true, remaining: limit - existing.count, retryAfterSeconds: 0 };
 }
 
+/**
+ * Gives back one unit consumed by checkRateLimit (for example when a generation failed
+ * before the caller got anything). Never lowers the count below zero.
+ */
+export function releaseRateLimit(key: string, nowMs: number = Date.now()): void {
+  const existing = buckets.get(key);
+  if (!existing) return;
+  if (existing.resetAt <= nowMs) return;
+  existing.count -= 1;
+  if (existing.count <= 0) buckets.delete(key);
+}
+
 function prune(nowMs: number): void {
   for (const [key, bucket] of buckets) {
     if (bucket.resetAt <= nowMs) buckets.delete(key);
@@ -62,4 +74,6 @@ export const RATE_LIMITS = {
   followupPerIp: { limit: 30, windowMs: 60 * 1000 },
   /** Token-guessing guard on GET/DELETE/POST with a token — per IP, per minute. */
   tokenLookupPerIp: { limit: 120, windowMs: 60 * 1000 },
+  /** POST /api/reports/free — per IP-hash, per KST calendar day (limit from FREE_REPORT_DAILY_LIMIT). */
+  freeReportPerIpDaily: { limit: 5, windowMs: 24 * 60 * 60 * 1000 },
 } as const;

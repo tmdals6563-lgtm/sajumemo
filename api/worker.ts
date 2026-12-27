@@ -3,6 +3,7 @@
  *
  * Routes:
  *   GET    /api/health
+ *   POST   /api/reports/free            → free public AI report (origin + IP-hash daily quota + cache)
  *   POST   /api/reports
  *   GET    /api/reports/:token
  *   POST   /api/reports/:token/followups
@@ -13,9 +14,11 @@
  * api/.env.example. Nothing in this file contains a secret.
  */
 import type { Env } from './_shared/env';
+import { freeReportDailyLimit } from './_shared/env';
 import { errorResponse, jsonResponse, preflightResponse } from './_shared/http';
-import type { LlmRequest, LlmResult } from './_shared/llm';
+import { resolveProvider, type LlmRequest, type LlmResult } from './_shared/llm';
 import { createSupabaseStore, SupabaseError, type ReportStore } from './_shared/store';
+import { handleCreateFreeReport, type SendFreeEmail } from './freeReports';
 import {
   handleCreateReport,
   handleDeleteReport,
@@ -29,6 +32,7 @@ export interface WorkerDeps {
   store?: ReportStore;
   callLlm?: (env: Env, req: LlmRequest) => Promise<LlmResult>;
   sendEmail?: SendReportEmail;
+  sendFreeEmail?: SendFreeEmail;
   now?: () => number;
 }
 
@@ -57,15 +61,27 @@ export async function handleRequest(request: Request, env: Env, deps: WorkerDeps
 
   if (path === '/api/health') {
     if (method !== 'GET') return methodNotAllowed(request, env, 'GET');
-    return jsonResponse(request, env, 200, { ok: true, service: 'sajumemo-api', m2: true });
+    const resolved = resolveProvider(env);
+    return jsonResponse(request, env, 200, {
+      ok: true,
+      service: 'sajumemo-api',
+      m2: true,
+      freeReports: true,
+      llmProvider: resolved ? resolved.provider : null,
+      llmConfigured: resolved !== null,
+      llmModel: resolved ? resolved.model : null,
+      emailConfigured: Boolean(env.RESEND_API_KEY),
+      freeDailyLimit: freeReportDailyLimit(env),
+    });
   }
 
   const isWebhook = path === '/api/webhooks/lemonsqueezy';
+  const isFreeReports = path === '/api/reports/free';
   const reportsRoot = path === '/api/reports';
   const reportToken = /^\/api\/reports\/([^/]+)$/.exec(path);
   const followupToken = /^\/api\/reports\/([^/]+)\/followups$/.exec(path);
 
-  if (!isWebhook && !reportsRoot && !reportToken && !followupToken) {
+  if (!isWebhook && !isFreeReports && !reportsRoot && !reportToken && !followupToken) {
     return notFound(request, env);
   }
 
@@ -88,6 +104,16 @@ export async function handleRequest(request: Request, env: Env, deps: WorkerDeps
   if (isWebhook) {
     if (method !== 'POST') return methodNotAllowed(request, env, 'POST');
     return handleLemonSqueezyWebhook(request, env, { ...reportDeps, sendEmail: deps.sendEmail });
+  }
+
+  if (isFreeReports) {
+    if (method !== 'POST') return methodNotAllowed(request, env, 'POST');
+    return handleCreateFreeReport(request, env, {
+      store,
+      callLlm: deps.callLlm,
+      sendFreeEmail: deps.sendFreeEmail,
+      now: deps.now,
+    });
   }
 
   if (reportsRoot) {

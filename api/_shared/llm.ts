@@ -40,8 +40,19 @@ export interface ResolvedProvider {
 const DEFAULT_MODELS: Record<LlmProvider, string> = {
   openai: 'gpt-4.1-mini',
   anthropic: 'claude-sonnet-4-5',
-  gemini: 'gemini-2.5-flash',
+  // Latest low-cost Flash model available to the key (verified against the model list).
+  gemini: 'gemini-3.8-flash',
 };
+
+/**
+ * Gemini 3.x models default to MEDIUM thinking, which bills as output tokens and can eat
+ * into a tight maxOutputTokens budget. LOW keeps latency and cost down for report writing.
+ * Gemini 2.5 models use the integer thinkingBudget field instead, so no thinking config is
+ * sent to them here (their default stays unchanged).
+ */
+export function geminiThinkingConfig(model: string): { thinkingLevel: string } | null {
+  return /^gemini-3(?:\.|-|$)/i.test(model) ? { thinkingLevel: 'low' } : null;
+}
 
 export function resolveProvider(env: Env): ResolvedProvider | null {
   const wanted = (env.LLM_PROVIDER || '').trim().toLowerCase();
@@ -129,6 +140,7 @@ export async function callLlm(
       };
     } else {
       url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const thinking = geminiThinkingConfig(model);
       init = {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
@@ -139,6 +151,7 @@ export async function callLlm(
             temperature: 0.7,
             maxOutputTokens: maxTokens,
             responseMimeType: 'application/json',
+            ...(thinking ? { thinkingConfig: thinking } : {}),
           },
         }),
         signal: controller.signal,

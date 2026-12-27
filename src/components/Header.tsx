@@ -1,5 +1,18 @@
+import type { Lang } from '../engine/types';
 import { useApp } from '../state/AppContext';
 import { BrandMark } from './BrandMark';
+
+const LANG_OPTIONS: Array<{ code: Lang; short: string; name: string }> = [
+  { code: 'ko', short: '한', name: '한국어' },
+  { code: 'en', short: 'EN', name: 'English' },
+  { code: 'ja', short: '日', name: '日本語' },
+];
+
+const BRAND_SUB: Record<Lang, string> = {
+  ko: '사주메모',
+  en: '사주메모 · K-Saju note',
+  ja: '사주메모 · 四柱推命ノート',
+};
 
 export function Header() {
   const { lang, t, setLang, theme, toggleTheme } = useApp();
@@ -11,28 +24,31 @@ export function Header() {
           <BrandMark size={38} />
           <span className="brand-text">
             <strong>SajuMemo</strong>
-            <span className="brand-sub">{lang === 'ko' ? '사주메모' : '사주메모 · K-Saju note'}</span>
+            <span className="brand-sub">{BRAND_SUB[lang]}</span>
           </span>
         </a>
 
         <div className="header-actions">
-          <div className="segmented" role="group" aria-label={t.langLabel}>
-            <button
-              type="button"
-              data-testid="lang-ko"
-              aria-pressed={lang === 'ko'}
-              onClick={() => setLang('ko')}
-            >
-              한국어
-            </button>
-            <button
-              type="button"
-              data-testid="lang-en"
-              aria-pressed={lang === 'en'}
-              onClick={() => setLang('en')}
-            >
-              EN
-            </button>
+          <div className="segmented lang-toggle" role="group" aria-label={t.langLabel}>
+            {LANG_OPTIONS.map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                data-testid={`lang-${opt.code}`}
+                lang={opt.code}
+                aria-pressed={lang === opt.code}
+                aria-label={opt.name}
+                title={opt.name}
+                onClick={() => setLang(opt.code)}
+              >
+                <span className="lang-short" aria-hidden="true">
+                  {opt.short}
+                </span>
+                <span className="lang-full" aria-hidden="true">
+                  {opt.name}
+                </span>
+              </button>
+            ))}
           </div>
           <button
             type="button"

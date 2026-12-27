@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { formatKRW, formatUSD, type Product } from '../content/products';
+import { productPrice, type Product } from '../content/products';
 import { useApp } from '../state/AppContext';
 
 export function CheckoutModal({ product, onClose }: { product: Product; onClose: () => void }) {
@@ -19,8 +19,7 @@ export function CheckoutModal({ product, onClose }: { product: Product; onClose:
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const pricePrimary = lang === 'ko' ? formatKRW(product.priceKRW) : formatUSD(product.priceUSD);
-  const priceSecondary = lang === 'ko' ? formatUSD(product.priceUSD) : formatKRW(product.priceKRW);
+  const { primary: pricePrimary, secondary: priceSecondary } = productPrice(product, lang);
 
   return (
     <div

@@ -20,6 +20,7 @@
   --on-seal: #f8f3e9;
   --focus: #2f5d50;
 
+  /* 오방색의 채도를 낮춘 다섯 빛 — 쑥빛(목) · 주홍(화) · 황토(토) · 먹빛(금) · 쪽빛(수) */
   --el-wood: #3f6b46;
   --el-fire: #a8412f;
   --el-earth: #80601f;
@@ -43,7 +44,20 @@
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo',
     'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', system-ui, sans-serif;
 
+  /* 한지 섬유·그레인: 외부 요청 없이 data URI 노이즈로만 만든다 */
+  --hanji-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.19 0 0 0 0 0.12 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-opacity: 0.55;
+  --seal-ring: rgba(248, 243, 233, 0.5);
+
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23625C52' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* 일본어 화면 전용 글꼴 조합 — 시스템·로컬 폰트만 쓰고 외부 요청은 없다 */
+html[lang='ja'] {
+  --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP',
+    'Source Han Serif JP', 'Noto Serif CJK KR', Georgia, serif;
+  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', YuGothic, 'Noto Sans JP', 'Noto Sans CJK JP',
+    'Source Han Sans JP', 'Noto Sans CJK KR', 'IPAGothic', system-ui, sans-serif;
 }
 
 [data-theme='dark'] {
@@ -77,6 +91,8 @@
   --shadow: 0 1px 0 rgba(0, 0, 0, 0.25), 0 18px 40px -24px rgba(0, 0, 0, 0.75);
   --wash-1: rgba(208, 120, 98, 0.07);
   --wash-2: rgba(134, 183, 141, 0.05);
+  --grain-opacity: 0.6;
+  --seal-ring: rgba(20, 23, 26, 0.45);
 
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23A7A092' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
@@ -104,6 +120,25 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* 한지 질감: 은은한 그레인 + 발결(가로·세로 섬유)을 화면 위에 고정한다. 스크롤·넘침 없음 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--hanji-grain),
+    repeating-linear-gradient(91deg, rgba(120, 96, 60, 0.035) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(1.5deg, rgba(120, 96, 60, 0.028) 0 1px, transparent 1px 11px);
+  background-size: 260px 260px, auto, auto;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: multiply;
+}
+[data-theme='dark'] body::before {
+  mix-blend-mode: normal;
+  opacity: var(--grain-opacity);
 }
 
 img,
@@ -149,6 +184,8 @@ canvas {
 }
 
 .app {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -165,13 +202,48 @@ canvas {
 }
 
 .eyebrow {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.17em;
   text-transform: uppercase;
   color: var(--seal-strong);
+}
+/* 창살(문살) 모티브: 셋으로 나뉜 작은 네모 창 */
+.eyebrow::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  opacity: 0.75;
+}
+
+.hero-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 낙관(인장) 배지 */
+.seal-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 3px;
+  background: var(--seal);
+  color: var(--on-seal);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 3px var(--seal-ring);
+  user-select: none;
 }
 
 /* ---------- Header ---------- */
@@ -182,7 +254,8 @@ canvas {
   z-index: 50;
   background: var(--bg-alpha);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+  /* 이중 실선 문틀 */
+  border-bottom: 3px double var(--line-strong);
 }
 
 .header-inner {
@@ -255,6 +328,27 @@ canvas {
 .segmented button[aria-pressed='true'] {
   background: var(--ink);
   color: var(--bg);
+}
+
+/* 헤더 3단 언어 토글: 좁은 화면은 한 / EN / 日, 넓은 화면은 정식 이름 */
+.lang-toggle button {
+  min-width: 32px;
+  padding: 5px 8px;
+  font-size: 0.78rem;
+}
+.lang-toggle .lang-full {
+  display: none;
+}
+@media (min-width: 900px) {
+  .lang-toggle .lang-short {
+    display: none;
+  }
+  .lang-toggle .lang-full {
+    display: inline;
+  }
+  .lang-toggle button {
+    padding: 5px 12px;
+  }
 }
 
 .segmented.segmented-wide {
@@ -437,6 +531,9 @@ canvas {
 .card {
   background: var(--bg-elev);
   border: 1px solid var(--line);
+  /* 안쪽 이중 실선 문틀 */
+  outline: 1px solid var(--line);
+  outline-offset: -6px;
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: clamp(18px, 3vw, 32px);
@@ -645,11 +742,11 @@ input[type='radio'] {
 /* ---------- What you get ---------- */
 
 .what {
-  border-top: 1px solid var(--line);
+  border-top: 3px double var(--line-strong);
   padding-block: clamp(34px, 5vw, 58px);
 }
 .what-eyebrow {
-  display: block;
+  display: flex;
   margin-bottom: 22px;
 }
 .what-list {
@@ -662,7 +759,7 @@ input[type='radio'] {
 }
 .what-item {
   padding-top: 16px;
-  border-top: 2px solid var(--ink);
+  border-top: 3px double var(--ink);
 }
 .what-num {
   font-family: var(--font-serif);
@@ -688,7 +785,7 @@ input[type='radio'] {
 .site-footer {
   margin-top: clamp(44px, 6vw, 76px);
   padding-top: clamp(30px, 4vw, 46px);
-  border-top: 1px solid var(--line);
+  border-top: 3px double var(--line-strong);
   background: var(--bg-sunken);
 }
 .footer-grid {
@@ -779,7 +876,7 @@ input[type='radio'] {
   justify-content: space-between;
   gap: 16px 24px;
   padding-bottom: clamp(20px, 3vw, 32px);
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 3px double var(--line-strong);
 }
 .result-head-copy {
   min-width: 0;
@@ -848,6 +945,8 @@ input[type='radio'] {
 }
 .section-head {
   margin-bottom: clamp(16px, 2.4vw, 24px);
+  padding-top: 14px;
+  border-top: 3px double var(--line-strong);
 }
 .section-head h2 {
   margin: 8px 0 0;
@@ -1186,7 +1285,7 @@ input[type='radio'] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   padding-top: 18px;
-  border-top: 1px solid var(--line);
+  border-top: 3px double var(--line);
 }
 .dm-list h4 {
   margin: 0 0 8px;
@@ -1561,6 +1660,8 @@ input[type='radio'] {
   align-items: start;
   padding: clamp(16px, 2.6vw, 28px);
   border: 1px solid var(--line);
+  outline: 1px solid var(--line);
+  outline-offset: -6px;
   border-radius: var(--radius);
   background: var(--bg-elev);
   box-shadow: var(--shadow);
@@ -1703,6 +1804,7 @@ input[type='radio'] {
 }
 .product-featured {
   border-color: var(--seal);
+  outline-color: rgba(157, 60, 44, 0.32);
   box-shadow: 0 0 0 1px var(--seal), var(--shadow);
 }
 .product-top {
@@ -1979,7 +2081,7 @@ input[type='radio'] {
 .legal-intro {
   margin: 0 0 8px;
   padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 3px double var(--line);
   font-family: var(--font-serif);
   font-size: 1.06rem;
   line-height: 1.8;
@@ -2142,4 +2244,82 @@ input[type='radio'] {
   .result-head-copy {
     flex-basis: 100%;
   }
+}
+
+/* ---------- Korean accents (seal toggle, fine rules) ---------- */
+
+.lang-toggle button[aria-pressed='true'] {
+  background: var(--seal);
+  color: var(--on-seal);
+}
+
+/* ---------- Japanese typography ---------- */
+
+html[lang='ja'] .hero-title,
+html[lang='ja'] .result-title,
+html[lang='ja'] .section-head h2,
+html[lang='ja'] .form-head h2,
+html[lang='ja'] .dm-title,
+html[lang='ja'] .dm-epithet,
+html[lang='ja'] .daypillar-body h3,
+html[lang='ja'] .modal h2,
+html[lang='ja'] .page-empty h1,
+html[lang='ja'] .legal-doc h1,
+html[lang='ja'] .legal-section h2,
+html[lang='ja'] .what-item h3,
+html[lang='ja'] .product-card h3,
+html[lang='ja'] .lock-card h3 {
+  letter-spacing: 0;
+}
+html[lang='ja'] .hero-title {
+  line-height: 1.26;
+}
+html[lang='ja'] .result-title {
+  line-height: 1.28;
+}
+html[lang='ja'] .section-head h2 {
+  line-height: 1.4;
+}
+html[lang='ja'] .dm-title {
+  line-height: 1.35;
+}
+html[lang='ja'] .dm-epithet {
+  font-style: normal;
+  line-height: 1.6;
+}
+html[lang='ja'] .dm-para {
+  line-height: 1.95;
+}
+html[lang='ja'] .eyebrow,
+html[lang='ja'] .brand-sub,
+html[lang='ja'] .pillar-sub,
+html[lang='ja'] .cell-label,
+html[lang='ja'] .luck-label,
+html[lang='ja'] .dm-kicker,
+html[lang='ja'] .daypillar-kicker,
+html[lang='ja'] .footer-col h2,
+html[lang='ja'] .dm-list h4,
+html[lang='ja'] .lock-tag,
+html[lang='ja'] .badge {
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 400px) {
+  .header-actions {
+    gap: 6px;
+  }
+  .lang-toggle button {
+    min-width: 30px;
+    padding: 5px 6px;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* The result header already closes with a double rule — no second one right below it */
+.result-head + .section > .section-head {
+  border-top: 0;
+  padding-top: 0;
 }

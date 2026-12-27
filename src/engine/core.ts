@@ -24,11 +24,57 @@ const ANIMAL_EN: Record<string, string> = {
   돼지: 'Pig',
 };
 
+const ANIMAL_JA: Record<string, string> = {
+  쥐: 'ねずみ',
+  소: 'うし',
+  호랑이: 'とら',
+  토끼: 'うさぎ',
+  용: 'たつ',
+  뱀: 'へび',
+  말: 'うま',
+  양: 'ひつじ',
+  원숭이: 'さる',
+  닭: 'とり',
+  개: 'いぬ',
+  돼지: 'いのしし',
+};
+
+/** Standard Japanese readings of the ten stems (きのえ … みずのと). */
+export const STEM_JA: Record<string, string> = {
+  갑: 'きのえ',
+  을: 'きのと',
+  병: 'ひのえ',
+  정: 'ひのと',
+  무: 'つちのえ',
+  기: 'つちのと',
+  경: 'かのえ',
+  신: 'かのと',
+  임: 'みずのえ',
+  계: 'みずのと',
+};
+
+/** Standard Japanese readings of the twelve branches (ね … いのしし). */
+export const BRANCH_JA: Record<string, string> = {
+  자: 'ね',
+  축: 'うし',
+  인: 'とら',
+  묘: 'うさぎ',
+  진: 'たつ',
+  사: 'へび',
+  오: 'うま',
+  미: 'ひつじ',
+  신: 'さる',
+  유: 'とり',
+  술: 'いぬ',
+  해: 'いのしし',
+};
+
 /** Exact data for the 10 stems, as shipped by the manseryeok library (KASI-aligned). */
 export const STEM_DATA: StemChar[] = SIXTY_PILLARS.slice(0, 10).map((p) => ({
   ko: p.tiangan.hangul,
   hanja: p.tiangan.hanja,
   roman: p.tiangan.romanization ?? '',
+  ja: STEM_JA[p.tiangan.hangul] ?? p.tiangan.hangul,
   element: ELEMENT_BY_KO[p.tiangan.element],
   yinYang: p.tiangan.id % 2 === 0 ? 'yang' : 'yin',
 }));
@@ -38,10 +84,12 @@ export const BRANCH_DATA: BranchChar[] = SIXTY_PILLARS.slice(0, 12).map((p) => (
   ko: p.dizhi.hangul,
   hanja: p.dizhi.hanja,
   roman: p.dizhi.romanization ?? '',
+  ja: BRANCH_JA[p.dizhi.hangul] ?? p.dizhi.hangul,
   element: ELEMENT_BY_KO[p.dizhi.element],
   yinYang: p.dizhi.id % 2 === 0 ? 'yang' : 'yin',
   animalKo: p.dizhi.animal,
   animalEn: ANIMAL_EN[p.dizhi.animal] ?? p.dizhi.animal,
+  animalJa: ANIMAL_JA[p.dizhi.animal] ?? p.dizhi.animal,
 }));
 
 const STEM_BY_KO = new Map(STEM_DATA.map((s) => [s.ko, s]));
@@ -107,6 +155,12 @@ export function getTenGod(
 
 export function pillarRoman(hangul: string): string {
   return getPillarByHangul(hangul)?.combined.romanization ?? hangul;
+}
+
+/** Japanese reading of a two-character pillar, e.g. 경오 → かのえうま. */
+export function pillarJaReading(hangul: string): string {
+  if (hangul.length !== 2) return hangul;
+  return `${STEM_JA[hangul[0]] ?? hangul[0]}${BRANCH_JA[hangul[1]] ?? hangul[1]}`;
 }
 
 /** 60-pillar id for a two-character pillar. */

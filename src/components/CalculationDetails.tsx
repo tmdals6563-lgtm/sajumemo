@@ -33,9 +33,10 @@ export function CalculationDetails() {
   }
 
   const lonText = `${Math.abs(c.cityLon).toFixed(2)}°${c.cityLon >= 0 ? 'E' : 'W'}`;
+  const cityName = lang === 'ko' ? city.ko : lang === 'ja' ? city.ja : city.en;
   rows.push({
     label: t.calcCity,
-    value: format(t.calcCityValue, { city: lang === 'ko' ? city.ko : city.en, lon: lonText }),
+    value: format(t.calcCityValue, { city: cityName, lon: lonText }),
   });
 
   if (c.clockBasis === 'korea-legal') {
@@ -53,7 +54,8 @@ export function CalculationDetails() {
   }
 
   const solar = `${chart.solarDate.year}-${p2(chart.solarDate.month)}-${p2(chart.solarDate.day)}`;
-  const lunar = `${chart.lunarDate.year}-${p2(chart.lunarDate.month)}-${p2(chart.lunarDate.day)}${chart.lunarDate.isLeapMonth ? (lang === 'ko' ? ' (윤달)' : ' (leap)') : ''}`;
+  const leapSuffix = lang === 'ko' ? ' (윤달)' : lang === 'ja' ? '（閏月）' : ' (leap)';
+  const lunar = `${chart.lunarDate.year}-${p2(chart.lunarDate.month)}-${p2(chart.lunarDate.day)}${chart.lunarDate.isLeapMonth ? leapSuffix : ''}`;
   rows.push({ label: t.calcLunar, value: format(t.calcLunarValue, { solar, lunar }) });
 
   const boundary = c.boundary;

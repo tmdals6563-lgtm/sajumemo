@@ -1,3 +1,4 @@
+import { SealStamp } from '../components/BrandMark';
 import { CalculationDetails } from '../components/CalculationDetails';
 import { ElementBars } from '../components/ElementBars';
 import { EnergyCard } from '../components/EnergyCard';
@@ -9,6 +10,8 @@ import { DAY_MASTER_CONTENT } from '../content/dayMasters';
 import { DAY_PILLAR_CONTENT } from '../content/dayPillars';
 import { ELEMENT_CONTENT } from '../content/elements';
 import { termName } from '../content/terms';
+import { pillarJaReading } from '../engine/core';
+import type { Lang } from '../engine/types';
 import { navigate } from '../router';
 import { format, useApp } from '../state/AppContext';
 
@@ -28,8 +31,10 @@ const EN_MONTHS = [
   'December',
 ];
 
-function dateLong(year: number, month: number, day: number, lang: 'ko' | 'en'): string {
-  return lang === 'ko' ? `${year}년 ${month}월 ${day}일` : `${EN_MONTHS[month - 1]} ${day}, ${year}`;
+function dateLong(year: number, month: number, day: number, lang: Lang): string {
+  if (lang === 'ko') return `${year}년 ${month}월 ${day}일`;
+  if (lang === 'ja') return `${year}年${month}月${day}日`;
+  return `${EN_MONTHS[month - 1]} ${day}, ${year}`;
 }
 
 export function ResultPage() {
@@ -64,7 +69,7 @@ export function ResultPage() {
     ? { ...chart.solarDate }
     : { ...chart.lunarDate };
   const leapMark = (isLeap: boolean): string =>
-    isLeap ? (lang === 'ko' ? ' (윤달)' : ' (leap month)') : '';
+    isLeap ? (lang === 'ko' ? ' (윤달)' : lang === 'ja' ? '（閏月）' : ' (leap month)') : '';
 
   const title = chart.nickname ? format(t.resultTitleNamed, { name: chart.nickname }) : t.resultTitle;
   const polarityLabel = dm.yinYang === 'yang' ? t.luckYang : t.luckYin;
@@ -73,7 +78,9 @@ export function ResultPage() {
   const refDate =
     lang === 'ko'
       ? `${ref.year}. ${ref.month}. ${ref.day}. ${p2(ref.hour)}:${p2(ref.minute)} KST`
-      : `${EN_MONTHS[ref.month - 1]} ${ref.day}, ${ref.year} · ${p2(ref.hour)}:${p2(ref.minute)} KST`;
+      : lang === 'ja'
+        ? `${ref.year}年${ref.month}月${ref.day}日 ${p2(ref.hour)}:${p2(ref.minute)} KST`
+        : `${EN_MONTHS[ref.month - 1]} ${ref.day}, ${ref.year} · ${p2(ref.hour)}:${p2(ref.minute)} KST`;
   const refTermName = termName(ref.ko, lang);
   const startAgeText =
     chart.luck.startAgeMonthsRemainder === 0
@@ -93,7 +100,10 @@ export function ResultPage() {
     <main className="shell result-main" id="main" data-testid="result-page">
       <header className="result-head">
         <div className="result-head-copy">
-          <span className="eyebrow">{t.resultEyebrow}</span>
+          <div className="hero-eyebrow-row">
+            <span className="eyebrow">{t.resultEyebrow}</span>
+            <SealStamp size={22} />
+          </div>
           <h1 className="result-title" data-testid="result-title">
             {title}
           </h1>
@@ -112,13 +122,12 @@ export function ResultPage() {
               {input.timeKnown ? `${p2(input.hour)}:${p2(input.minute)}` : t.timeUnknownShort}
             </span>
             <span className="meta-chip meta-chip-quiet">
-              {lang === 'ko' ? city.ko : city.en}
+              {lang === 'ko' ? city.ko : lang === 'ja' ? city.ja : city.en}
             </span>
           </div>
           <p className="calc-standard">
             <span className="calc-standard-dot" aria-hidden="true" />
             {t.calcStandard}
-            {lang === 'ko' && <span className="calc-standard-ko"> · {t.calcStandardKo}</span>}
           </p>
         </div>
         <div className="result-actions">
@@ -220,7 +229,11 @@ export function ResultPage() {
           </div>
           <div className="daypillar-body">
             <p className="daypillar-kicker">
-              {lang === 'ko' ? `${dp.hangul}일주` : `${dp.roman} · ${dp.hangul} day pillar`}
+              {lang === 'ko'
+                ? `${dp.hangul}일주`
+                : lang === 'ja'
+                  ? `${dp.hanja}日柱 · ${pillarJaReading(dp.hangul)}`
+                  : `${dp.roman} · ${dp.hangul} day pillar`}
             </p>
             <h3>{dpCopy.name}</h3>
             <p>{dpCopy.line}</p>
@@ -264,7 +277,9 @@ export function ResultPage() {
               {chart.luck.cycles.map((c) => (
                 <li key={c.pillarHangul}>
                   <span className="cycle-hanja">{c.pillarHanja}</span>
-                  <span className="cycle-hangul">{lang === 'ko' ? c.pillarHangul : c.pillarRoman}</span>
+                  <span className="cycle-hangul">
+                    {lang === 'ko' ? c.pillarHangul : lang === 'ja' ? pillarJaReading(c.pillarHangul) : c.pillarRoman}
+                  </span>
                   <span className="cycle-age">
                     {format(t.luckCycleAges, { start: c.startAge, end: c.endAge })}
                   </span>
@@ -292,7 +307,7 @@ export function ResultPage() {
 
       <section className="section locked-section" aria-labelledby="h-locked">
         <header className="section-head">
-          <span className="eyebrow">{lang === 'ko' ? '심층 리포트' : 'Deep reading'}</span>
+          <span className="eyebrow">{lang === 'ko' ? '심층 리포트' : lang === 'ja' ? '深掘りレポート' : 'Deep reading'}</span>
           <h2 id="h-locked">{t.lockedTitle}</h2>
           <p className="section-sub">{t.lockedSub}</p>
         </header>

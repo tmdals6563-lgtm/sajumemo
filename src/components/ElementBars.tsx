@@ -9,8 +9,9 @@ export function ElementBars() {
   if (!chart) return null;
   const { elements } = chart;
   const nameOf = (e: ElementKey): string => ELEMENT_CONTENT[e][lang].name;
-  const strongestNames = elements.strongest.map(nameOf).join(lang === 'ko' ? ', ' : ' & ');
-  const missingNames = elements.missing.map(nameOf).join(lang === 'ko' ? ', ' : ' & ');
+  const joinWord = lang === 'ko' ? ', ' : lang === 'ja' ? '・' : ' & ';
+  const strongestNames = elements.strongest.map(nameOf).join(joinWord);
+  const missingNames = elements.missing.map(nameOf).join(joinWord);
   const balanced =
     elements.missing.length === 0 && elements.strongest.every((e) => elements.ratios[e] <= 0.3);
   const total = elements.total;
@@ -20,7 +21,7 @@ export function ElementBars() {
       <div
         className="elements-stack"
         role="img"
-        aria-label={ORDER.map((e) => `${nameOf(e)} ${elements.counts[e]}`).join(', ')}
+        aria-label={ORDER.map((e) => `${nameOf(e)} ${elements.counts[e]}`).join(lang === 'ja' ? '、' : ', ')}
       >
         {ORDER.map((e) =>
           elements.counts[e] > 0 ? (

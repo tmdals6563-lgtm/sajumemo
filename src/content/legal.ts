@@ -1,3 +1,5 @@
+import type { Lang } from '../engine/types';
+
 export type LegalKey = 'terms' | 'privacy' | 'refund' | 'disclaimer';
 
 export interface LegalSection {
@@ -16,10 +18,11 @@ export interface LegalDoc {
 export const LEGAL_KEYS: LegalKey[] = ['terms', 'privacy', 'refund', 'disclaimer'];
 export const LEGAL_UPDATED = '2026-12-27';
 
-const CONTACT_KO = '문의: hello@sajumemo.app — 이 주소는 M1 기간 동안 아직 개설 전인 자리 표시용 주소입니다. 정식 오픈 시 별도로 안내드립니다.';
+const CONTACT_KO = '문의: hello@sajumemo.app — 이 주소는 M1 기간 동안 아직 개설 전인 자리 표시용 주소입니다. 정식 오픈 시 별도로 안내합니다.';
 const CONTACT_EN = 'Contact: hello@sajumemo.app — this mailbox is a placeholder and is not yet open during M1. We will announce the live address when it opens.';
+const CONTACT_JA = 'お問い合わせ：hello@sajumemo.app — このアドレスはM1期間中の仮のもので、まだ開設していません。正式に開設する際にあらためてお知らせします。';
 
-export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
+export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
   terms: {
     ko: {
       title: '이용약관',
@@ -43,7 +46,7 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
         {
           heading: '3. 요금과 유료 상품',
           paragraphs: [
-            'M1에서는 유료 상품의 구성과 가격만 미리 보여드리며, 실제 결제는 이루어지지 않습니다. 결제 기능이 열리면 상품별 가격·제공 내용·환불 조건을 결제 전에 명확히 안내합니다.',
+            'M1에서는 유료 상품의 구성과 가격만 미리 보여 주며, 실제 결제는 이루어지지 않습니다. 결제 기능이 열리면 상품별 가격·제공 내용·환불 조건을 결제 전에 명확히 안내합니다.',
           ],
         },
         {
@@ -88,7 +91,7 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
         {
           heading: '1. What the Service is',
           paragraphs: [
-            'SajuMemo is a web service that offers editorial readings of Korean Four Pillars (Saju) tradition for self-reflection and entertainment. The calculations and readings are not fortune-telling guarantees, nor medical, legal or investment advice.',
+            'SajuMemo is a web service that reads the Korean Four Pillars (Saju) tradition in plain modern language, for self-reflection and entertainment. The calculations and readings are not fortune-telling guarantees, nor medical, legal or investment advice.',
           ],
         },
         {
@@ -137,6 +140,64 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
         { heading: '9. Contact', paragraphs: [CONTACT_EN] },
       ],
     },
+    ja: {
+      title: '利用規約',
+      updated: LEGAL_UPDATED,
+      intro:
+        'SajuMemo（以下「本サービス」）をご利用いただきありがとうございます。本規約は、本サービスの利用条件と、利用者および本サービスの責任の範囲を定めるものです。',
+      sections: [
+        {
+          heading: '1. サービスの性質',
+          paragraphs: [
+            'SajuMemoは、韓国の四柱推命の伝統を現代の言葉で読み直し、自己理解と娯楽のための読みものを提供するウェブサービスです。計算結果や読みものは占い・医療・法律・投資の助言ではなく、未来を保証するものでもありません。',
+          ],
+        },
+        {
+          heading: '2. 利用できる方',
+          paragraphs: [
+            '現在のM1版には会員登録がなく、計算はすべて利用者のブラウザ内だけで行われます。未成年の方は保護者のもとでご利用ください。',
+            '他人の生年月日などを入力して結果を作ったり伝えたりするときは、本人の同意を得てください。',
+          ],
+        },
+        {
+          heading: '3. 料金と有料商品',
+          paragraphs: [
+            'M1では有料商品の内容と価格をプレビューとして表示するだけで、実際の決済は行われません。決済機能を公開するときは、商品ごとの価格・内容・返金条件を決済前に明確に示します。',
+          ],
+        },
+        {
+          heading: '4. 利用者の義務',
+          bullets: [
+            '計算結果を、他人に不利益を与えたり傷つけたりするために使わないこと。',
+            '自動化された大量のリクエストで本サービスを収集・複製・再販売しないこと。',
+            '本サービスの正常な運営を妨げる行為をしないこと。',
+          ],
+        },
+        {
+          heading: '5. 知的財産権',
+          paragraphs: [
+            '本サービスの画面デザイン、文章、レポートの形式に関する権利はSajuMemoに帰属します。個人的・非商業的な利用と、ご自身の結果カードの個人的な共有は自由です。公開リポジトリのコードは、そのリポジトリに示されたライセンスに従います。',
+          ],
+        },
+        {
+          heading: '6. サービスの変更・中断',
+          paragraphs: [
+            '二十四節気表など計算基準の改善、機能の追加、定期点検のために、内容を変更したり一時的に中断したりすることがあります。重要な変更はこのページでお知らせします。',
+          ],
+        },
+        {
+          heading: '7. 責任の制限',
+          paragraphs: [
+            '本サービスは「現状のまま」提供されます。計算結果の解釈と、それに基づく判断は利用者ご自身の責任です。当方の故意または重大な過失がない限り、利用によって生じた間接的・付随的な損害については責任を負いません。',
+          ],
+        },
+        {
+          heading: '8. 準拠法と紛争',
+          paragraphs: ['本規約は大韓民国の法律に従い、本サービスの利用に関する紛争はソウル中央地方裁判所を第一審の管轄裁判所とします。'],
+        },
+        { heading: '9. お問い合わせ', paragraphs: [CONTACT_JA] },
+      ],
+    },
   },
 
   privacy: {
@@ -169,7 +230,7 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
         {
           heading: '3. 기기에 저장되는 정보',
           paragraphs: [
-            '언어 설정(한국어/영어)과 화면 테마(라이트/다크)만 브라우저의 localStorage에 저장됩니다. 생년월일시·출생지·닉네임은 저장하지 않습니다.',
+            '언어 설정(한국어/영어/일본어)과 화면 테마(라이트/다크)만 브라우저의 localStorage에 저장됩니다. 생년월일시·출생지·닉네임은 저장하지 않습니다.',
           ],
         },
         {
@@ -236,7 +297,7 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
         {
           heading: '3. Information stored on your device',
           paragraphs: [
-            'Only your language (Korean/English) and display theme (light/dark) are stored in localStorage. Birth date, time, place and nickname are not stored.',
+            'Only your language (Korean/English/Japanese) and display theme (light/dark) are stored in localStorage. Birth date, time, place and nickname are not stored.',
           ],
         },
         {
@@ -276,6 +337,75 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
         },
       ],
     },
+    ja: {
+      title: 'プライバシーポリシー',
+      updated: LEGAL_UPDATED,
+      intro:
+        'SajuMemoは、生年月日・時刻や出生地のように慎重に扱うべき情報をあつかうため、必要な最小限だけを扱うことを原則にしています。M1では、入力された情報がサーバーへ送られることはありません。',
+      sections: [
+        {
+          heading: '1. ひと目で分かること',
+          bullets: [
+            'M1は会員登録・ログイン・Cookie・広告・アクセス解析のいずれも使いません。',
+            '生年月日、新暦/旧暦の選択、出生地、出生時刻、性別、ニックネームはブラウザ内の計算にだけ使われ、サーバーへは送られません。',
+            '入力内容はタブを再読み込みするか閉じると、すぐに消えます。',
+            'エネルギーカードの画像に、生年月日の原文は含まれません。',
+          ],
+        },
+        {
+          heading: '2. 端末内だけで処理する情報',
+          bullets: [
+            '生年月日（新暦/旧暦、閏月の有無）— 命式の計算',
+            '出生地 — 時差・サマータイム・経度の補正',
+            '出生時刻（不明な場合は未選択）— 時柱と真太陽時の補正',
+            '性別 — 大運（運の流れ）の向きを決めるためだけに使用',
+            'ニックネーム（任意）— 画面とエネルギーカードへの表示だけに使用',
+          ],
+          paragraphs: ['これらの情報は計算のためにブラウザのメモリ内だけで使われ、どのような形でも外部へ送信されません。'],
+        },
+        {
+          heading: '3. 端末に保存される情報',
+          paragraphs: [
+            'ブラウザのlocalStorageに保存されるのは、言語設定（韓国語/英語/日本語）と画面テーマ（ライト/ダーク）だけです。生年月日・時刻・出生地・ニックネームは保存しません。',
+          ],
+        },
+        {
+          heading: '4. サーバーへ送られる情報',
+          paragraphs: [
+            'M1の期間中、サーバーへ送られる情報はありません。コンテンツセキュリティポリシー（CSP）のconnect-srcもnoneに設定してあり、ページが誤って外部へリクエストを送ることもできません。',
+          ],
+        },
+        {
+          heading: '5. AIレポート導入時（M2予定）',
+          paragraphs: [
+            '今後、有料のAIレポートを導入するときは、名前・メールアドレス・生年月日時の原文・出生地を除き、計算済みの命式情報（干支、五行の数、通変星など）だけを整えて送信します。この直列化関数はコード上でbuildSanitizedChartPayloadとして明示してあり、原文が混ざらないことを自動テストで確認します。',
+            '送信範囲・保存期間・処理の委託先が決まりしだい、決済前にこのページでお知らせします。',
+          ],
+        },
+        {
+          heading: '6. 保存期間と削除',
+          paragraphs: [
+            'M1が保存する個人情報はありません。フッターの「この端末のデータを削除」ボタンから、端末に保存された言語・テーマ設定をいつでもすぐに削除できます。タブを閉じれば、入力情報も一緒に消えます。',
+          ],
+        },
+        {
+          heading: '7. 国外への移転',
+          paragraphs: ['M1では国外への移転はありません。M2でAIレポートを導入する場合は、移転先の国、項目、時期、保護措置を事前にお知らせします。'],
+        },
+        {
+          heading: '8. 利用者の権利',
+          paragraphs: ['ご自身の情報について、閲覧・訂正・削除を求めることができます。M1で端末に保存されているのは言語・テーマ設定だけなので、ボタンひとつですべて削除できます。'],
+        },
+        {
+          heading: '9. 子どもの個人情報',
+          paragraphs: ['本サービスは個人情報を収集しておらず、14歳未満の子どもの個人情報を意図的に収集することはありません。'],
+        },
+        {
+          heading: '10. ポリシーの変更とお問い合わせ',
+          paragraphs: ['このポリシーを変更するときは、変更内容と最新の日付をこのページに掲載します。', CONTACT_JA],
+        },
+      ],
+    },
   },
 
   refund: {
@@ -299,7 +429,7 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
             '같은 상품이 중복으로 결제된 경우',
             '주문한 상품과 다른 상품이 제공된 경우',
           ],
-          paragraphs: ['위 경우에는 결제 금액 전액(100%)을 환불해 드립니다. 환불은 결제 수단으로 영업일 기준 3~7일 안에 처리됩니다.'],
+          paragraphs: ['위 경우에는 결제 금액 전액(100%)을 환불합니다. 환불은 결제 수단으로 영업일 기준 3~7일 안에 처리됩니다.'],
         },
         {
           heading: '3. 환불 요청 방법',
@@ -321,7 +451,7 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
         },
         {
           heading: '6. 계산 오류의 무료 재생성',
-          paragraphs: ['만세력 계산 기준의 오류가 확인되면 해당 리포트를 무료로 다시 생성해 드립니다.'],
+          paragraphs: ['만세력 계산 기준의 오류가 확인되면 해당 리포트를 무료로 다시 생성합니다.'],
         },
         { heading: '7. 문의', paragraphs: [CONTACT_KO] },
       ],
@@ -369,6 +499,51 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
           paragraphs: ['If an error in the manseryeok calculation basis is confirmed, we will regenerate that Report free of charge.'],
         },
         { heading: '7. Contact', paragraphs: [CONTACT_EN] },
+      ],
+    },
+    ja: {
+      title: '返金ポリシー',
+      updated: LEGAL_UPDATED,
+      intro:
+        'この返金ポリシーは、有料のデジタルレポート（以下「レポート」）に適用されます。M1では実際の決済は行われず、決済機能を公開した時点からこのポリシーがそのまま適用されます。',
+      sections: [
+        {
+          heading: '1. 作成開始後のお客様都合による返金はできません',
+          paragraphs: [
+            'レポートは、決済後に作成が始まった時点で内容を閲覧・ダウンロードできるデジタルコンテンツです。そのため、作成が始まった後は、お客様のご都合による返金はお受けできません。',
+            'SajuMemoは決済前にこの点をチェックボックスで確認していただき、確認がない場合は決済を進められません。',
+          ],
+        },
+        {
+          heading: '2. 全額返金の対象',
+          bullets: [
+            '決済後にレポートが作成されなかった、または不具合で内容が欠けていた場合',
+            '同じ商品が重複して決済された場合',
+            '注文した商品と違う商品が届いた場合',
+          ],
+          paragraphs: ['これらの場合は、決済金額の全額（100%）を返金します。返金は元の支払い方法へ、営業日で3〜7日ほどで処理されます。'],
+        },
+        {
+          heading: '3. 返金のご依頼方法',
+          paragraphs: ['決済の領収書に記載の連絡先まで、注文番号と決済日時をお知らせください。内容を確認し、このポリシーの対象であればすぐに手続きします。'],
+        },
+        {
+          heading: '4. 返金の対象外',
+          bullets: [
+            'レポートの内容が期待と違った、気に入らなかったという理由',
+            '作成されたレポートをすべて閲覧・ダウンロードした後のお客様都合による返金',
+            '入力された生年月日・出生地・時刻の誤りで結果が変わった場合（入力画面で正しく計算し直すのは無料です）',
+          ],
+        },
+        {
+          heading: '5. 未成年者の決済',
+          paragraphs: ['未成年の方が法定代理人の同意なく決済した場合、法定代理人は決済を取り消すことができます。'],
+        },
+        {
+          heading: '6. 計算の誤りによる無料の再作成',
+          paragraphs: ['暦の計算基準に誤りが確認された場合は、そのレポートを無料で作り直します。'],
+        },
+        { heading: '7. お問い合わせ', paragraphs: [CONTACT_JA] },
       ],
     },
   },
@@ -448,6 +623,44 @@ export const LEGAL: Record<LegalKey, { ko: LegalDoc; en: LegalDoc }> = {
           paragraphs: ['How you interpret and act on a reading is your own responsibility.'],
         },
         { heading: '6. Contact', paragraphs: [CONTACT_EN] },
+      ],
+    },
+    ja: {
+      title: 'エンタメ免責事項',
+      updated: LEGAL_UPDATED,
+      intro: 'SajuMemoの結果はすべて、自分を知り楽しむためのコンテンツです。以下の内容を必ずお読みください。',
+      sections: [
+        {
+          heading: '1. 娯楽と自己省察のためのコンテンツ',
+          paragraphs: [
+            'SajuMemoは、韓国の四柱推命の伝統を現代の言葉で読み直した娯楽・自己省察のコンテンツです。科学的な事実や未来の予測を保証するものではなく、結果を絶対の真実として受け取らないでください。',
+          ],
+        },
+        {
+          heading: '2. 医療・法律・投資の助言ではありません',
+          paragraphs: [
+            '健康、メンタルヘルス、法律、税務、投資、就職、引っ越しなど、大切な判断の根拠にこのサービスの結果を使わないでください。それぞれの分野の資格を持つ専門家にご相談ください。',
+          ],
+        },
+        {
+          heading: '3. 計算の基準と限界',
+          bullets: [
+            '年柱・月柱は、二十四節気の実際の節入り時刻を基準に決めます（韓国天文研究院の陰陽暦データと節入り時刻表をもとにしています）。',
+            '時柱は、経度補正と均時差を加えた真太陽時で計算します。',
+            '韓国での出生は、当時の法定標準時とサマータイム（1954〜1961年はUTC+8:30、1948〜1951・1955〜1960・1987〜1988年はサマータイム）を反映します。海外での出生は、出生地のタイムゾーンとサマータイムを反映します。',
+            '出生時刻が不明な場合は時柱を除いた三柱で計算し、節入りの日は韓国標準時の正午を基準に年柱・月柱を決めます。',
+            '出生記録の正確さ、出生地、出生時刻によって結果は変わることがあります。大運の開始年齢は、伝統的な「3日＝1年」による参考値です。',
+          ],
+        },
+        {
+          heading: '4. 他人の情報',
+          paragraphs: ['他人の生年月日・時刻で結果を作ったり共有したりするときは、本人の同意を得てください。'],
+        },
+        {
+          heading: '5. 責任',
+          paragraphs: ['結果をどう解釈し、何を選ぶかは、利用者ご本人の責任です。'],
+        },
+        { heading: '6. お問い合わせ', paragraphs: [CONTACT_JA] },
       ],
     },
   },

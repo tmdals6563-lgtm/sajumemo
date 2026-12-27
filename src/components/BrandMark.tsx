@@ -17,3 +17,16 @@ export function BrandMark({ size = 36 }: { size?: number }) {
     </svg>
   );
 }
+
+/** A small Korean seal (낙관) stamp — one carved character in cinnabar red. */
+export function SealStamp({ glyph = '命', size = 26 }: { glyph?: string; size?: number }) {
+  return (
+    <span
+      className="seal-stamp"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.56) }}
+      aria-hidden="true"
+    >
+      {glyph}
+    </span>
+  );
+}

@@ -1,4 +1,4 @@
-export type Lang = 'ko' | 'en';
+export type Lang = 'ko' | 'en' | 'ja';
 
 export type ElementKey = 'wood' | 'fire' | 'earth' | 'metal' | 'water';
 
@@ -26,8 +26,10 @@ export interface City {
   id: string;
   ko: string;
   en: string;
+  ja: string;
   countryKo: string;
   countryEn: string;
+  countryJa: string;
   tz: string;
   lon: number;
   lat: number;
@@ -52,6 +54,8 @@ export interface StemChar {
   ko: string;
   hanja: string;
   roman: string;
+  /** Japanese reading of the stem, e.g. 甲 → きのえ */
+  ja: string;
   element: ElementKey;
   yinYang: YinYang;
 }
@@ -60,10 +64,13 @@ export interface BranchChar {
   ko: string;
   hanja: string;
   roman: string;
+  /** Japanese reading of the branch, e.g. 子 → ね */
+  ja: string;
   element: ElementKey;
   yinYang: YinYang;
   animalKo: string;
   animalEn: string;
+  animalJa: string;
 }
 
 export interface Pillar {

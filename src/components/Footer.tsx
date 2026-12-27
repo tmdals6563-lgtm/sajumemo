@@ -1,6 +1,13 @@
 import { LEGAL } from '../content/legal';
+import type { Lang } from '../engine/types';
 import { useApp } from '../state/AppContext';
-import { BrandMark } from './BrandMark';
+import { BrandMark, SealStamp } from './BrandMark';
+
+const FOOTER_SUB: Record<Lang, string> = {
+  ko: '사주메모',
+  en: 'K-Saju note',
+  ja: '四柱推命ノート',
+};
 
 export function Footer({ onWipe }: { onWipe: () => void }) {
   const { lang, t } = useApp();
@@ -12,7 +19,8 @@ export function Footer({ onWipe }: { onWipe: () => void }) {
           <div className="footer-brand-row">
             <BrandMark size={30} />
             <strong>SajuMemo</strong>
-            <span>{lang === 'ko' ? '사주메모' : 'K-Saju note'}</span>
+            <span>{FOOTER_SUB[lang]}</span>
+            <SealStamp size={22} />
           </div>
           <p>{t.footerBlurb}</p>
         </div>

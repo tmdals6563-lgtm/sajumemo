@@ -1,6 +1,6 @@
 # SajuMemo · 사주메모
 
-**Your Four Pillars, read like a field note.** A Korean/English editorial Saju (四柱) web app for self-reflection and entertainment — free on-device chart, shareable energy card, and previews of paid readings.
+**Your Four Pillars, read like a field note.** A Korean / English / Japanese Saju (四柱 · 四柱推命) web app for self-reflection and entertainment — free on-device chart, shareable energy card, and previews of paid readings.
 
 - Live: https://tmdals6563-lgtm.github.io/sajumemo/
 - Stack: React 19 + Vite + TypeScript, static site on GitHub Pages (hash routing — no 404 on refresh)
@@ -13,11 +13,12 @@
   - True Solar Time = longitude correction + equation of time (`equationOfTime: true`).
   - Korea uses the historical legal clock (`korea-legal`: 1954–61 UTC+8:30, DST 1948–51 / 1955–60 / 1987–88).
   - Overseas uses the city’s IANA offset for the birth date (DST-aware) + city longitude.
-- **Free teaser** — four pillars with ten gods, Day Master portrait (10 stems × ko/en), five-element balance, ten gods summary, day-pillar character (60 pillars × ko/en), luck cycle (direction, start age by the 3-days-equals-1-year rule, first three cycles), and a “How this was calculated” disclosure.
+- **Free teaser** — four pillars with ten gods, Day Master portrait (10 stems × ko/en/ja), five-element balance, ten gods summary, day-pillar character (60 pillars × ko/en/ja), luck cycle (direction, start age by the 3-days-equals-1-year rule, first three cycles), and a “How this was calculated” disclosure.
 - **Energy card** — canvas → PNG download at 1:1 (1080×1080) or 9:16 (1080×1920). The card contains only derived chart facts (day master, elements, keywords, optional nickname) — **never the birth date**.
-- **Paid product previews (no checkout in M1)** — 2027 New Year Reading $4.99 / 5,900원, Full Saju Report $9.99 / 9,900원, Couple Compatibility $7.99 / 7,900원, All-in-one Bundle $12.99 / 12,900원. Blurred deep-report previews feed a checkout-preview modal with the “no change-of-mind refund once generation starts” consent checkbox; the payment button ends at **“Coming soon — Payment integration in progress.”**
-- **Legal (ko/en)** — Terms of Service, Privacy Policy, Refund Policy, Entertainment Disclaimer + a “Delete data on this device” button.
-- **Language & theme** — KO/EN switch (browser language detection), light (hanji ivory + charcoal) and dark (deep slate) themes.
+- **Paid product previews (no checkout in M1)** — 2027 New Year Reading $4.99 / 5,900원 / ¥680, Full Saju Report $9.99 / 9,900원 / ¥1,480, Couple Compatibility $7.99 / 7,900원 / ¥1,180, All-in-one Bundle $12.99 / 12,900원 / ¥1,980 (JPY is the reference price for Japanese visitors). Blurred deep-report previews feed a checkout-preview modal with the “no change-of-mind refund once generation starts” consent checkbox; the payment button ends at **“Coming soon — Payment integration in progress.”**
+- **Legal (ko/en/ja)** — Terms of Service, Privacy Policy, Refund Policy, Entertainment Disclaimer + a “Delete data on this device” button.
+- **Language & theme** — KO/EN/JA three-way toggle (한 · EN · 日 on phones, full names on desktop; browser language detection `ko*` → ko, `ja*` → ja, otherwise en; stored choice wins), light (hanji ivory + charcoal) and dark (deep slate) themes.
+- **Korean visual accents (subtle)** — CSS-only hanji paper grain (data-URI noise, no external requests), double-line window-frame (창살/문틀) rules, small cinnabar seal (낙관 “命”) stamps, and the five muted obang colours for the element bars (쑥빛·주홍·황토·먹빛·쪽빛). Japanese copy uses standard 四柱推命 terms (命式, 日干, 通変星, 大運, 二十四節気, 真太陽時) and a local Japanese font stack with no web-font requests.
 
 ## Security snapshot
 
@@ -53,7 +54,7 @@ Then Pages serves `https://tmdals6563-lgtm.github.io/sajumemo/` from `gh-pages`.
 ## QA scripts (Playwright + Pillow)
 
 ```bash
-# 100-check functional/visual pass against a built dist (ko/en, 390×844 light/dark, 1280×720, 360px)
+# 159-check functional/visual pass against a built dist (ko/en/ja, 390×844 light/dark, 1280×720, 360px)
 LD_LIBRARY_PATH=/workspace/.tools/sysroot/usr/lib/x86_64-linux-gnu \
   python3 scripts/verify_site.py --url https://tmdals6563-lgtm.github.io/sajumemo/ --tag live
 
@@ -70,8 +71,8 @@ Korean 1988 DST, New York EDT offset + True Solar Time, lunar/leap-month input, 
 src/
   engine/            calculation (no React): chart.ts, core.ts (ten gods), tz.ts, cities.ts, payload.ts, shareCard.ts
   engine/__tests__/  vitest: boundary, DST, lunar, unknown time, ten gods, luck cycle, privacy contract
-  content/           dayMasters (10), dayPillars (60), elements, tenGods, products, legal (4 × ko/en), terms
-  i18n/              UI copy (ko/en)
+  content/           dayMasters (10), dayPillars (60), elements, tenGods, products, legal (4 × ko/en/ja), terms
+  i18n/              UI copy (ko/en/ja) + langFromTag()
   components/        BirthForm, PillarGrid, ElementBars, TenGodsList, EnergyCard, LockedPreview, PricingSection, CheckoutModal, …
   pages/             HomePage, ResultPage, LegalPage
   state/             AppContext (language, theme, in-memory chart, toast, device wipe)

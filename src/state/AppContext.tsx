@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { langFromTag } from '../i18n/lang';
 import { UI, type UiCopy } from '../i18n/ui';
 import type { ChartResult, Lang } from '../engine/types';
 
@@ -39,15 +40,21 @@ function writeStored(key: string, value: string): void {
   }
 }
 
-/** Korean browsers default to Korean; everything else defaults to English. */
+/** Korean browsers open in Korean, Japanese browsers in Japanese; everything else defaults to English. */
 export function detectLang(): Lang {
   const stored = readStored(LANG_KEY);
-  if (stored === 'ko' || stored === 'en') return stored;
+  if (stored === 'ko' || stored === 'en' || stored === 'ja') return stored;
   const nav = typeof navigator !== 'undefined' ? navigator.language || '' : '';
   const list = typeof navigator !== 'undefined' ? navigator.languages || [] : [];
   const first = list[0] || nav;
-  return first.toLowerCase().startsWith('ko') ? 'ko' : 'en';
+  return langFromTag(first);
 }
+
+export const DOCUMENT_TITLE: Record<Lang, string> = {
+  ko: 'SajuMemo · 사주메모 — 당신의 사주를, 한 장의 기록으로',
+  en: 'SajuMemo — Your Saju chart, read like a field note',
+  ja: 'SajuMemo · 사주메모 — 四柱推命の命式を、一枚の記録に',
+};
 
 function detectTheme(): Theme {
   const stored = readStored(THEME_KEY);
@@ -68,10 +75,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title =
-      lang === 'ko'
-        ? 'SajuMemo · 사주메모 — 당신의 사주를, 한 장의 기록으로'
-        : 'SajuMemo — Your Saju chart, read like a field note';
+    document.title = DOCUMENT_TITLE[lang];
   }, [lang]);
 
   useEffect(() => {

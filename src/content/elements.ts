@@ -1,4 +1,4 @@
-import type { ElementKey } from '../engine/types';
+import type { ElementKey, Lang } from '../engine/types';
 
 export interface ElementCopy {
   name: string;
@@ -10,7 +10,7 @@ export interface ElementCopy {
   absent: string;
 }
 
-export const ELEMENT_CONTENT: Record<ElementKey, { ko: ElementCopy; en: ElementCopy }> = {
+export const ELEMENT_CONTENT: Record<ElementKey, Record<Lang, ElementCopy>> = {
   wood: {
     ko: {
       name: '나무',
@@ -29,6 +29,15 @@ export const ELEMENT_CONTENT: Record<ElementKey, { ko: ElementCopy; en: ElementC
         'With Wood in abundance, your energy leans toward beginnings, plans and forward motion. The urge to grow is strong, and you tend to lead and help others upward.',
       absent:
         'With no Wood, invite the power of starting. One written line of next steps, a bit of study, or a walk where things grow adds what is missing.',
+    },
+    ja: {
+      name: '木',
+      hanja: '木',
+      theme: '成長・企画・しなやかさ',
+      strong:
+        '木が多い命式は、始めること、進めること、計画することに力が寄っています。成長したい気持ちが強く、人を助け導く形でエネルギーが流れやすいです。',
+      absent:
+        '木がないときは、「新しく始める力」を意識して補いましょう。やることを一行書き出す習慣や、勉強、緑のある場所での時間がその形を足してくれます。',
     },
   },
   fire: {
@@ -50,6 +59,15 @@ export const ELEMENT_CONTENT: Record<ElementKey, { ko: ElementCopy; en: ElementC
       absent:
         'With no Fire, practise being seen. Say the good things out loud, and give yourself time in real sunlight — it adds the warmth that is missing.',
     },
+    ja: {
+      name: '火',
+      hanja: '火',
+      theme: '表現・情熱・表に出す',
+      strong:
+        '火が多い命式は、表現と情熱、人の前に立つ力が強いです。内にしまい込むより、外へ出したほうが気がおだやかに整います。',
+      absent:
+        '火がないときは、「見せる力」を練習してみましょう。いいことを言葉にして分かち合い、日の当たる場所を歩く時間がその形を足してくれます。',
+    },
   },
   earth: {
     ko: {
@@ -69,6 +87,15 @@ export const ELEMENT_CONTENT: Record<ElementKey, { ko: ElementCopy; en: ElementC
         'With Earth in abundance, steadiness, centre and the capacity to hold others run deep. Add a little flexibility so change does not catch you a beat late.',
       absent:
         'With no Earth, build yourself somewhere to stand. One small routine or one familiar place adds the ground that is missing.',
+    },
+    ja: {
+      name: '土',
+      hanja: '土',
+      theme: '中心・安定・信頼',
+      strong:
+        '土が多い命式は、安定と軸、人を包む力が厚いです。ただ変化の前で一拍遅れないよう、しなやかさを少し添えるといいです。',
+      absent:
+        '土がないときは、「立っていられる場所」を意識して作りましょう。決まった習慣をひとつ、よく行く場所をひとつ持つと、その形が足されます。',
     },
   },
   metal: {
@@ -90,6 +117,15 @@ export const ELEMENT_CONTENT: Record<ElementKey, { ko: ElementCopy; en: ElementC
       absent:
         'With no Metal, practise cutting and sorting. Clear out what you do not use, and write down what you will not do as clearly as what you will.',
     },
+    ja: {
+      name: '金',
+      hanja: '金',
+      theme: '決断・整理・基準',
+      strong:
+        '金が多い命式は、決めること、整理すること、善し悪しを見分ける基準が固いです。刃が立ちすぎないよう、やわらかな言い方を添えるといいです。',
+      absent:
+        '金がないときは、「整理して断つ力」を意識しましょう。使わないものを手放し、やることとやらないことを分けて書くことが、その形を足します。',
+    },
   },
   water: {
     ko: {
@@ -109,6 +145,15 @@ export const ELEMENT_CONTENT: Record<ElementKey, { ko: ElementCopy; en: ElementC
         'With Water in abundance, thought runs wide and you read the current beneath things. Move on one clear line instead of letting it all stream past, and the depth becomes strength.',
       absent:
         'With no Water, make room to rest and flow. Enough sleep and a little quiet time alone add the depth that is missing.',
+    },
+    ja: {
+      name: '水',
+      hanja: '水',
+      theme: '知恵・広がり・流れ',
+      strong:
+        '水が多い命式は、視野が広く、流れを読む知恵が深いです。頭の中で流しっぱなしにせず、一行にまとめて動くと力になります。',
+      absent:
+        '水がないときは、「休んで流す力」を意識しましょう。十分に眠り、ひとり静かに考える時間を作ることが、その形を足します。',
     },
   },
 };

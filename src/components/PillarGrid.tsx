@@ -1,28 +1,30 @@
 import { ELEMENT_CONTENT } from '../content/elements';
 import { TEN_GOD_CONTENT } from '../content/tenGods';
-import type { Pillar } from '../engine/types';
+import type { Pillar, PillarKey } from '../engine/types';
 import { useApp } from '../state/AppContext';
+
+const KO_LABEL: Record<PillarKey, string> = { year: '년주', month: '월주', day: '일주', hour: '시주' };
 
 export function PillarGrid() {
   const { t, lang, chart } = useApp();
   if (!chart) return null;
 
-  const columns: Array<{ pillar: Pillar | null; ko: string; en: string }> = [
-    { pillar: chart.pillars.year, ko: t.pillarYear, en: t.pillarYearEn },
-    { pillar: chart.pillars.month, ko: t.pillarMonth, en: t.pillarMonthEn },
-    { pillar: chart.pillars.day, ko: t.pillarDay, en: t.pillarDayEn },
-    { pillar: chart.pillars.hour, ko: t.pillarHour, en: t.pillarHourEn },
+  const columns: Array<{ pillar: Pillar | null; key: PillarKey; label: string; sub: string }> = [
+    { pillar: chart.pillars.year, key: 'year', label: t.pillarYear, sub: lang === 'en' ? KO_LABEL.year : t.pillarYearEn },
+    { pillar: chart.pillars.month, key: 'month', label: t.pillarMonth, sub: lang === 'en' ? KO_LABEL.month : t.pillarMonthEn },
+    { pillar: chart.pillars.day, key: 'day', label: t.pillarDay, sub: lang === 'en' ? KO_LABEL.day : t.pillarDayEn },
+    { pillar: chart.pillars.hour, key: 'hour', label: t.pillarHour, sub: lang === 'en' ? KO_LABEL.hour : t.pillarHourEn },
   ];
 
   return (
     <div className="pillar-grid" data-testid="pillar-grid">
-      {columns.map(({ pillar, ko, en }) => {
+      {columns.map(({ pillar, label, sub }) => {
         if (!pillar) {
           return (
             <article key="hour" className="pillar pillar-empty" data-testid="pillar-hour-empty">
               <header className="pillar-head">
-                <span className="pillar-label">{lang === 'ko' ? ko : en}</span>
-                <span className="pillar-sub">{lang === 'ko' ? en : ko}</span>
+                <span className="pillar-label">{label}</span>
+                <span className="pillar-sub">{sub}</span>
               </header>
               <div className="pillar-empty-mark" aria-hidden="true">
                 ?
@@ -39,6 +41,14 @@ export function PillarGrid() {
         const stemGod = pillar.stemTenGod ? TEN_GOD_CONTENT[pillar.stemTenGod][lang] : null;
         const branchGod = TEN_GOD_CONTENT[pillar.branchTenGod][lang];
 
+        const stemReading = lang === 'ko' ? pillar.stem.ko : lang === 'ja' ? pillar.stem.ja : pillar.stem.roman;
+        const branchReading =
+          lang === 'ko'
+            ? `${pillar.branch.ko} · ${pillar.branch.animalKo}`
+            : lang === 'ja'
+              ? pillar.branch.animalJa
+              : `${pillar.branch.roman} · ${pillar.branch.animalEn}`;
+
         return (
           <article
             key={pillar.key}
@@ -46,8 +56,8 @@ export function PillarGrid() {
             data-testid={`pillar-${pillar.key}`}
           >
             <header className="pillar-head">
-              <span className="pillar-label">{lang === 'ko' ? ko : en}</span>
-              <span className="pillar-sub">{lang === 'ko' ? en : ko}</span>
+              <span className="pillar-label">{label}</span>
+              <span className="pillar-sub">{sub}</span>
             </header>
 
             <div className={`pillar-god ${isDay ? 'pillar-god-day' : ''}`}>
@@ -57,7 +67,7 @@ export function PillarGrid() {
               <span className="pillar-hanja">{pillar.stem.hanja}</span>
               <span className={`el-chip el-chip-${pillar.stem.element}`}>{stemEl.name}</span>
             </div>
-            <div className="pillar-reading">{lang === 'ko' ? pillar.stem.ko : pillar.stem.roman}</div>
+            <div className="pillar-reading">{stemReading}</div>
 
             <div className="pillar-rule" aria-hidden="true" />
 
@@ -65,11 +75,7 @@ export function PillarGrid() {
               <span className="pillar-hanja pillar-hanja-branch">{pillar.branch.hanja}</span>
               <span className={`el-chip el-chip-${pillar.branch.element}`}>{branchEl.name}</span>
             </div>
-            <div className="pillar-reading">
-              {lang === 'ko'
-                ? `${pillar.branch.ko} · ${pillar.branch.animalKo}`
-                : `${pillar.branch.roman} · ${pillar.branch.animalEn}`}
-            </div>
+            <div className="pillar-reading">{branchReading}</div>
             <div className="pillar-god pillar-god-branch">{branchGod.name}</div>
           </article>
         );

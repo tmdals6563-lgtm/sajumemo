@@ -2,11 +2,16 @@ import { SIXTY_PILLARS, getPillarByHangul } from '@fullstackfamily/manseryeok';
 import { describe, expect, it } from 'vitest';
 import { DAY_MASTER_CONTENT } from '../../content/dayMasters';
 import { DAY_PILLAR_CONTENT } from '../../content/dayPillars';
+import { ELEMENT_CONTENT } from '../../content/elements';
 import { TEN_GOD_CONTENT } from '../../content/tenGods';
-import { PRODUCTS } from '../../content/products';
+import { LEGAL, LEGAL_KEYS } from '../../content/legal';
+import { PRODUCTS, formatJPY, productPrice } from '../../content/products';
+import { termName } from '../../content/terms';
+import { SUPPORTED_LANGS, langFromTag } from '../../i18n/lang';
+import { UI } from '../../i18n/ui';
 import { CITIES, detectDefaultCity, getCity } from '../cities';
 import { calculateChart, validateInput } from '../chart';
-import { BRANCH_DATA, STEM_DATA, getTenGod, pillarByIndex, pillarId, pillarRoman } from '../core';
+import { BRANCH_DATA, STEM_DATA, getTenGod, pillarByIndex, pillarId, pillarJaReading, pillarRoman } from '../core';
 import { buildSanitizedChartPayload } from '../payload';
 import { getUtcOffsetMinutes } from '../tz';
 import { ChartError, type BirthInput, type TenGodKey } from '../types';
@@ -464,5 +469,108 @@ describe('data integrity', () => {
       [7.99, 7900],
       [12.99, 12900],
     ]);
+  });
+});
+
+describe('Japanese (ja) locale — complete third language', () => {
+  it('maps browser language tags: ko* → ko, ja* → ja, others → en', () => {
+    expect(langFromTag('ko-KR')).toBe('ko');
+    expect(langFromTag('ko')).toBe('ko');
+    expect(langFromTag('ja-JP')).toBe('ja');
+    expect(langFromTag('JA')).toBe('ja');
+    expect(langFromTag('en-US')).toBe('en');
+    expect(langFromTag('fr-FR')).toBe('en');
+    expect(langFromTag(undefined)).toBe('en');
+  });
+
+  it('has matching UI keys and non-empty copy in all three languages', () => {
+    const koKeys = Object.keys(UI.ko).sort();
+    expect(Object.keys(UI.en).sort()).toEqual(koKeys);
+    expect(Object.keys(UI.ja).sort()).toEqual(koKeys);
+    for (const lang of SUPPORTED_LANGS) {
+      for (const [key, value] of Object.entries(UI[lang])) {
+        if (typeof value === 'string') {
+          expect(value.trim().length, `${lang}.${key}`).toBeGreaterThan(0);
+        } else if (Array.isArray(value)) {
+          expect(value.length, `${lang}.${key}`).toBeGreaterThan(0);
+        }
+      }
+    }
+    // Japanese terms follow the standard 四柱推命 vocabulary.
+    expect(UI.ja.sectionPillars).toContain('命式');
+    expect(UI.ja.sectionDayMaster).toContain('日干');
+    expect(UI.ja.sectionTenGods).toContain('通変星');
+    expect(UI.ja.sectionLuck).toContain('大運');
+    expect(UI.ja.heroEyebrow).toContain('四柱推命');
+    expect(UI.ja.timeUnknown).toContain('出生時刻が不明');
+    expect(UI.ja.timeUnknown).toContain('三柱');
+  });
+
+  it('ships all four legal documents in Japanese with the same section count', () => {
+    for (const key of LEGAL_KEYS) {
+      expect(LEGAL[key].ja.sections.length).toBe(LEGAL[key].ko.sections.length);
+      expect(LEGAL[key].ja.sections.length).toBe(LEGAL[key].en.sections.length);
+      expect(LEGAL[key].ja.title.length).toBeGreaterThan(0);
+      expect(LEGAL[key].ja.updated).toBe('2026-12-27');
+      expect(JSON.stringify(LEGAL[key].ja)).not.toContain('undefined');
+    }
+    expect(LEGAL.terms.ja.title).toBe('利用規約');
+    expect(LEGAL.privacy.ja.title).toBe('プライバシーポリシー');
+    expect(LEGAL.refund.ja.title).toBe('返金ポリシー');
+    expect(LEGAL.disclaimer.ja.title).toBe('エンタメ免責事項');
+  });
+
+  it('prices Japanese products in JPY alongside the KRW/USD prices', () => {
+    expect(PRODUCTS.map((p) => p.priceJPY)).toEqual([680, 1480, 1180, 1980]);
+    expect(formatJPY(1480)).toBe('¥1,480');
+    expect(productPrice(PRODUCTS[1], 'ja')).toEqual({ primary: '¥1,480', secondary: '$9.99' });
+    expect(productPrice(PRODUCTS[1], 'ko').primary).toBe('9,900원');
+    expect(productPrice(PRODUCTS[1], 'en').primary).toBe('$9.99');
+    expect(productPrice(PRODUCTS[0], 'ja').primary).toBe('¥680');
+    expect(productPrice(PRODUCTS[2], 'ja').primary).toBe('¥1,180');
+    expect(productPrice(PRODUCTS[3], 'ja').primary).toBe('¥1,980');
+    for (const p of PRODUCTS) {
+      expect(p.ja.name.length).toBeGreaterThan(0);
+      expect(p.ja.features.length).toBe(p.ko.features.length);
+      expect(p.ja.tagline.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('has Japanese copy for every day master, day pillar, element, ten god and city', () => {
+    for (const stem of STEM_DATA) {
+      const copy = DAY_MASTER_CONTENT[stem.ko].ja;
+      expect(copy.body).toHaveLength(2);
+      expect(copy.keywords).toHaveLength(3);
+      expect(copy.strengths).toHaveLength(3);
+      expect(copy.watch).toHaveLength(2);
+      expect(copy.title.length).toBeGreaterThan(0);
+      expect(stem.ja.length).toBeGreaterThan(0);
+    }
+    for (const p of SIXTY_PILLARS) {
+      const copy = DAY_PILLAR_CONTENT[p.combined.hangul];
+      expect(copy.ja.name.length).toBeGreaterThan(0);
+      expect(copy.ja.line.length).toBeGreaterThan(0);
+    }
+    for (const b of BRANCH_DATA) {
+      expect(b.ja.length).toBeGreaterThan(0);
+      expect(b.animalJa.length).toBeGreaterThan(0);
+    }
+    for (const key of Object.keys(ELEMENT_CONTENT) as Array<keyof typeof ELEMENT_CONTENT>) {
+      expect(ELEMENT_CONTENT[key].ja.name.length).toBeGreaterThan(0);
+      expect(ELEMENT_CONTENT[key].ja.strong.length).toBeGreaterThan(0);
+      expect(ELEMENT_CONTENT[key].ja.absent.length).toBeGreaterThan(0);
+    }
+    for (const key of Object.keys(TEN_GOD_CONTENT) as TenGodKey[]) {
+      expect(TEN_GOD_CONTENT[key].ja.name.length).toBeGreaterThan(0);
+      expect(TEN_GOD_CONTENT[key].ja.line.length).toBeGreaterThan(0);
+    }
+    for (const city of CITIES) {
+      expect(city.ja.length).toBeGreaterThan(0);
+      expect(city.countryJa.length).toBeGreaterThan(0);
+    }
+    expect(pillarJaReading('경오')).toBe('かのえうま');
+    expect(termName('입춘', 'ja')).toBe('立春');
+    expect(termName('입춘', 'en')).toContain('Ipchun');
+    expect(termName('입춘', 'ko')).toBe('입춘');
   });
 });

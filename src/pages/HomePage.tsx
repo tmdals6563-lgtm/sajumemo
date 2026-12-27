@@ -1,4 +1,5 @@
 import { BirthForm } from '../components/BirthForm';
+import { SealStamp } from '../components/BrandMark';
 import { useApp } from '../state/AppContext';
 
 export function HomePage() {
@@ -17,7 +18,10 @@ export function HomePage() {
       <section className="hero">
         <div className="shell hero-grid">
           <div className="hero-copy">
-            <span className="eyebrow">{t.heroEyebrow}</span>
+            <div className="hero-eyebrow-row">
+              <span className="eyebrow">{t.heroEyebrow}</span>
+              <SealStamp size={24} />
+            </div>
             <h1 className="hero-title">
               <span>{lineOne}</span>
               <span>{lineTwo}</span>

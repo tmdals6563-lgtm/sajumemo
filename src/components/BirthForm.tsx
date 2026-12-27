@@ -68,7 +68,9 @@ export function BirthForm() {
   const cityLabel = (id: string): string => {
     const city = CITIES.find((c) => c.id === id);
     if (!city) return id;
-    return lang === 'ko' ? `${city.ko} · ${city.countryKo}` : `${city.en}, ${city.countryEn}`;
+    if (lang === 'ko') return `${city.ko} · ${city.countryKo}`;
+    if (lang === 'ja') return `${city.ja} · ${city.countryJa}`;
+    return `${city.en}, ${city.countryEn}`;
   };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>): void => {

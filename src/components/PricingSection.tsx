@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PRODUCTS, formatKRW, formatUSD, type Product } from '../content/products';
+import { PRODUCTS, productPrice, type Product } from '../content/products';
 import { useApp } from '../state/AppContext';
 import { CheckoutModal } from './CheckoutModal';
 
@@ -17,8 +17,7 @@ export function PricingSection() {
       <div className="pricing-grid">
         {PRODUCTS.map((product) => {
           const copy = product[lang];
-          const primary = lang === 'ko' ? formatKRW(product.priceKRW) : formatUSD(product.priceUSD);
-          const secondary = lang === 'ko' ? formatUSD(product.priceUSD) : formatKRW(product.priceKRW);
+          const { primary, secondary } = productPrice(product, lang);
           const featured = product.badge === 'popular';
           return (
             <article

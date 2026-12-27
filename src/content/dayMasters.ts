@@ -1,3 +1,5 @@
+import type { Lang } from '../engine/types';
+
 export interface DayMasterCopy {
   /** Image name, e.g. "The Tall Tree" */
   title: string;
@@ -11,7 +13,7 @@ export interface DayMasterCopy {
 }
 
 /** Keyed by the Korean stem character (갑 · 을 · 병 …). */
-export const DAY_MASTER_CONTENT: Record<string, { ko: DayMasterCopy; en: DayMasterCopy }> = {
+export const DAY_MASTER_CONTENT: Record<string, Record<Lang, DayMasterCopy>> = {
   갑: {
     ko: {
       title: '큰 나무',
@@ -34,6 +36,17 @@ export const DAY_MASTER_CONTENT: Record<string, { ko: DayMasterCopy; en: DayMast
       keywords: ['Direction', 'Initiative', 'Principle'],
       strengths: ['You see the big picture first', 'You push what you take on to the end', 'People trust your standard and follow it'],
       watch: ['Stubbornness can pass for conviction', 'You grow upward without resting'],
+    },
+    ja: {
+      title: '大きな木',
+      epithet: 'まっすぐ伸びる森の柱',
+      body: [
+        '甲の木は、冬を越えて最初に空へ伸びる木です。向きが決まれば横を見ず、上へ上へと育ちます。何かを始めるとき、誰も歩いていない道を先に開くときに力が出ます。',
+        'ただし真っすぐすぎると折れやすいもの。自分の基準をそのまま人に求めない一呼吸と、ときには体を低くして風を通すしなやかさが、この木を長く生かします。',
+      ],
+      keywords: ['方向', '始まり', '筋を通す'],
+      strengths: ['まず全体の絵を描きます', '引き受けたことを最後まで進めます', '人から信頼される基準になります'],
+      watch: ['頑固さが信念に変わりやすいです', '休まず上へ伸びようとします'],
     },
   },
   을: {
@@ -59,6 +72,17 @@ export const DAY_MASTER_CONTENT: Record<string, { ko: DayMasterCopy; en: DayMast
       strengths: ['You read the room and put people at ease', 'You make the most of small resources', 'You survive tough conditions'],
       watch: ['You take on what belongs to others', 'You show your feelings late'],
     },
+    ja: {
+      title: 'つる草と野の花',
+      epithet: '風に身をゆだね、もっと遠くへ届く',
+      body: [
+        '乙の木は、かたい地面も押しのけて芽を出すしなやかな植物です。与えられた環境の中で資源を見つける勘がよく、人の間をやわらかくつなぐのが得意です。',
+        '寄りかかれる木があると、ずっと遠くまで伸びていけます。ただ断るのが苦手で、人の頼みを抱え込みやすいので、自分の居場所を守る練習が要ります。',
+      ],
+      keywords: ['しなやかさ', 'つながり', '順応'],
+      strengths: ['場の空気を読み、人を安心させます', '小さな資源も最後まで生かします', '厳しい環境でも生き残ります'],
+      watch: ['人の分まで背負いやすいです', '本音を出すのが遅くなります'],
+    },
   },
   병: {
     ko: {
@@ -82,6 +106,17 @@ export const DAY_MASTER_CONTENT: Record<string, { ko: DayMasterCopy; en: DayMast
       keywords: ['Expression', 'Warmth', 'Presence'],
       strengths: ['You draw people in with brightness', 'You step forward and shift the mood', 'Your candour makes trust come fast'],
       watch: ['You pour out too much at once', 'Your moods show in wide swings'],
+    },
+    ja: {
+      title: '太陽',
+      epithet: '誰もえこひいきせず照らす',
+      body: [
+        '丙の火は真昼の太陽です。隠し事がなく、感情はそのまま顔に出て、人の前に立つと力がわいてきます。場を温め、話の向きを変える生まれつきの才があります。',
+        '太陽はみんなのものなので、自分だけの日陰をつくるのが苦手です。人を照らして疲れる前に、自分から日陰に入って休む時間を持ちましょう。',
+      ],
+      keywords: ['表現', '情熱', '分け与える'],
+      strengths: ['人を引き寄せる明るさがあります', '先頭に立って場の空気を変えます', '率直なので信頼されやすいです'],
+      watch: ['力を出しすぎます', '感情の起伏が大きく見えます'],
     },
   },
   정: {
@@ -107,6 +142,17 @@ export const DAY_MASTER_CONTENT: Record<string, { ko: DayMasterCopy; en: DayMast
       strengths: ['You notice small changes first', 'You go deep on one thing', 'You warm hearts slowly and surely'],
       watch: ['Overthinking keeps you up at night', 'You turn old wounds over for a long time'],
     },
+    ja: {
+      title: 'ろうそくと星',
+      epithet: '近くを深く照らす',
+      body: [
+        '丁の火は、暗い部屋の片隅を照らすろうそくのようです。広く照らすより、近くの人を長く深く照らします。細やかな観察と丁寧な手つき、目立たないものに気づく感覚を持っています。',
+        '火を絶やさないには油が要ります。好きな仕事と人に集中し、すり減る関係では灯をためておくと、長く光り続けられます。',
+      ],
+      keywords: ['繊細さ', '集中', '直感'],
+      strengths: ['小さな変化に先に気づきます', 'ひとつのことを深く掘ります', '人の心をゆっくり温めます'],
+      watch: ['考えすぎて夜更かししやすいです', '傷を長く反すうします'],
+    },
   },
   무: {
     ko: {
@@ -130,6 +176,17 @@ export const DAY_MASTER_CONTENT: Record<string, { ko: DayMasterCopy; en: DayMast
       keywords: ['Steadiness', 'Trust', 'Ground'],
       strengths: ['You do not waver in a crisis', 'You quietly look after those around you', 'You keep the trust you have earned'],
       watch: ['You accept change late', 'You rarely say what is on your mind'],
+    },
+    ja: {
+      title: '山',
+      epithet: 'その場を守り、時を待つ',
+      body: [
+        '戊の土は動かない山です。簡単には揺れず、任された場所を黙って守ります。周りを包み込む広さと、危機でも軸を保つ安定感がこの人の力です。',
+        '山は川の流れをせき止めることもあります。そばにいる人の流れを見守り、自分の考えを少しだけ手放すと、人が山のふもとに集まってきます。',
+      ],
+      keywords: ['安定', '信頼', '軸'],
+      strengths: ['危機でも揺れません', '周りを黙って気にかけます', '一度結んだ信頼を守ります'],
+      watch: ['変化を受け入れるのが遅めです', '本音をなかなか出しません'],
     },
   },
   기: {
@@ -155,6 +212,17 @@ export const DAY_MASTER_CONTENT: Record<string, { ko: DayMasterCopy; en: DayMast
       strengths: ['You notice what people need first', 'You turn plans into real steps', 'You do not miss small details'],
       watch: ['You find it hard to say no', 'Worry delays your start'],
     },
+    ja: {
+      title: '畑の土',
+      epithet: '何でも育てるやわらかな大地',
+      body: [
+        '己の土は種を抱く畑の土です。目立たない形で人を世話し、現実の問題をひとつずつ片づけます。実用的な感覚と丁寧な手つきがあって、周りがこの人を頼りにします。',
+        'どの種も受け入れるので、自分の畑が荒れやすくなります。何を育てないかを選ぶことが、この土を肥えたまま保つ方法です。',
+      ],
+      keywords: ['世話', '実用', '誠実'],
+      strengths: ['人の必要に先に気づきます', '計画を現実の一歩に変えます', '細かいことを見逃しません'],
+      watch: ['断るのが苦手です', '心配が先に立ち、始めるのが遅れます'],
+    },
   },
   경: {
     ko: {
@@ -178,6 +246,17 @@ export const DAY_MASTER_CONTENT: Record<string, { ko: DayMasterCopy; en: DayMast
       keywords: ['Decisiveness', 'Loyalty', 'Action'],
       strengths: ['Your decisions are fast and firm', 'You keep your word and your loyalty', 'You strike the heart of a problem'],
       watch: ['Your words can land bluntly', 'You cut rather than endure'],
+    },
+    ja: {
+      title: '斧と鉄',
+      epithet: '要らないものを断ち切る決断',
+      body: [
+        '庚の金は、固い鉱石から打ち出した鉄です。善し悪しがはっきりしていて、間違いをそのまま見過ごせません。決断が要るときに最初に手を挙げ、口より行動で示します。',
+        '刃が前に出すぎると、そばの人を切ってしまいます。同じ言葉も少しやわらかく整えておけば、この決断力は何より頼れる武器になります。',
+      ],
+      keywords: ['決断', '義理', '実行'],
+      strengths: ['決めるのが速く確かです', '約束と義理を守ります', '問題の核心をまっすぐ突きます'],
+      watch: ['言葉が直球に響くことがあります', '耐えるより切る方を選びます'],
     },
   },
   신: {
@@ -203,6 +282,17 @@ export const DAY_MASTER_CONTENT: Record<string, { ko: DayMasterCopy; en: DayMast
       strengths: ['You do not miss the details', 'You have an eye for beauty', 'You close things out cleanly'],
       watch: ['You are too hard on yourself', 'You rarely forget a wound'],
     },
+    ja: {
+      title: '宝石',
+      epithet: '細かな輝きを見抜く目',
+      body: [
+        '辛の金は、削り磨かれるほど光る宝石です。美しいものを見る目がよく、小さな傷も見過ごしません。品位を保ち、自分なりのやり方で正確に仕上げます。',
+        '完璧を求める目は、自分にいちばん厳しくなりがちです。ひとつくらい雑でいいと決めておく余裕が、かえって長く輝かせます。',
+      ],
+      keywords: ['精密', '品位', '仕上がり'],
+      strengths: ['細部を落としません', '美を見る目があります', '最後まできちんと閉じます'],
+      watch: ['自分に厳しすぎます', '傷をなかなか忘れません'],
+    },
   },
   임: {
     ko: {
@@ -227,6 +317,17 @@ export const DAY_MASTER_CONTENT: Record<string, { ko: DayMasterCopy; en: DayMast
       strengths: ['You read the big current and the field', 'You hold people regardless of who they are', 'You have the nerve to go somewhere new'],
       watch: ['You get swept up and miss deadlines', 'You move wherever the mood takes you'],
     },
+    ja: {
+      title: '海と大きな川',
+      epithet: 'せき止めず、流れながら包む',
+      body: [
+        '壬の水は止まらない大きな水です。考える幅が広く、大きな流れを読む目があります。多くの人と仕事を組み、新しい場所へ踏み出すことに怖さがありません。',
+        '水は向きを失うとあふれます。今使う力をどこへ流すのかを一行で決めておくと、この広さは人を育てる力になります。',
+      ],
+      keywords: ['広がり', '知恵', '流れ'],
+      strengths: ['大きな流れと形勢を読みます', '人をえり好みせず包みます', '新しい場所へ出る勇気があります'],
+      watch: ['仕事に流されて締め切りを逃します', '気の向くままに動きます'],
+    },
   },
   계: {
     ko: {
@@ -250,6 +351,17 @@ export const DAY_MASTER_CONTENT: Record<string, { ko: DayMasterCopy; en: DayMast
       keywords: ['Intuition', 'Imagination', 'Sensitivity'],
       strengths: ['You read the grain of a heart', 'You keep going quietly and steadily', 'Ideas spring from you like water'],
       watch: ['Too many thoughts tire you out', 'You keep your inner life out of view'],
+    },
+    ja: {
+      title: '雨と露',
+      epithet: '乾いた大地を静かに潤す',
+      body: [
+        '癸の水は、夜通し降る細い雨と露です。音もなくしみ込み、人の心を読み、必要な場所にきちんと届きます。直感と想像力がよく、目に見えない形を感じ取ります。',
+        '雨は自分を表に出さないので、疲れていても誰も気づかないことがあります。感じていることを言葉にする練習が、この水を澄んだまま保ちます。',
+      ],
+      keywords: ['直感', '想像', '感受性'],
+      strengths: ['心の機微をよく読みます', '静かに続けられます', '新しい発想が泉のように出ます'],
+      watch: ['考えすぎて疲れやすいです', '本音をあまり見せません'],
     },
   },
 };

@@ -115,6 +115,25 @@ def canvas_stats(page):
     )
 
 
+
+def header_toggle_stats(page):
+    return page.evaluate(
+        """() => {
+          const btns = [...document.querySelectorAll('.lang-toggle button')];
+          const vw = window.innerWidth;
+          const rects = btns.map(b => { const r = b.getBoundingClientRect(); return {id: b.dataset.testid, left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, h: r.height, sw: b.scrollWidth, cw: b.clientWidth}; });
+          const tops = new Set(rects.map(r => Math.round(r.top)));
+          const within = rects.every(r => r.left >= 0 && r.right <= vw && r.sw <= r.cw + 1 && r.h >= 28);
+          const oneRow = tops.size === 1;
+          const brand = document.querySelector('.brand').getBoundingClientRect();
+          const actions = document.querySelector('.header-actions').getBoundingClientRect();
+          const header = document.querySelector('.site-header').getBoundingClientRect();
+          const noOverlap = brand.right <= actions.left + 0.5;
+          return {count: btns.length, within, oneRow, noOverlap, headerH: Math.round(header.height), rects};
+        }"""
+    )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--url', default=None)
@@ -428,6 +447,173 @@ def main():
         check('C06 zero page errors (desktop)', log3.page_errors == [], log3.page_errors[:3])
         check('C07 zero external requests (desktop)', log3.external == [], log3.external[:5])
         ctx3.close()
+
+        # ------------------------------------------------------------ D: Japanese mobile
+        ctx4 = browser.new_context(viewport={'width': 390, 'height': 844}, locale='ja-JP', color_scheme='light', device_scale_factor=2, is_mobile=True, has_touch=True)
+        page4 = ctx4.new_page()
+        log4 = PageLog(page4, base_root)
+        page4.goto(base, wait_until='networkidle')
+        page4.wait_for_selector('[data-testid="home-page"]')
+        page4.wait_for_timeout(250)
+
+        check('D01 auto-detect ja from ja-JP browser', page4.get_attribute('[data-testid="lang-ja"]', 'aria-pressed') == 'true')
+        check('D02 html lang=ja', page4.evaluate('document.documentElement.lang') == 'ja')
+        check('D03 document.title ja', '四柱推命' in page4.title(), page4.title())
+        hero_ja = page4.inner_text('.hero-title')
+        check('D04 JA hero names 命式 and 四柱推命', '命式' in hero_ja and '四柱推命' in page4.inner_text('.hero-copy'), hero_ja.replace('\n', ' '))
+        check('D05 JA header has 3-way toggle with accessible names',
+              page4.locator('.lang-toggle button').count() == 3
+              and page4.get_attribute('[data-testid="lang-ko"]', 'aria-label') == '한국어'
+              and page4.get_attribute('[data-testid="lang-en"]', 'aria-label') == 'English'
+              and page4.get_attribute('[data-testid="lang-ja"]', 'aria-label') == '日本語')
+        hs = header_toggle_stats(page4)
+        check('D06 JA toggle fits one row at 390 (no wrap/clip/overlap)', hs['count'] == 3 and hs['within'] and hs['oneRow'] and hs['noOverlap'] and hs['headerH'] <= 68, hs)
+        ok, d = overflow(page4)
+        check('D07 JA home no overflow (390)', ok, d)
+        page4.screenshot(path=os.path.join(shots, 'ja-home-top.png'))
+        page4.screenshot(path=os.path.join(shots, 'ja-home-full.png'), full_page=True)
+
+        fill_and_submit(page4, nickname='はる', year=1998, month=1, day=23, hour=10, minute=30, gender='female')
+        page4.wait_for_selector('[data-testid="result-page"]')
+        page4.wait_for_timeout(300)
+        title_ja = page4.inner_text('[data-testid="result-title"]')
+        check('D08 JA result title', 'はるさんの四柱' in title_ja, title_ja)
+        py4 = page4.inner_text('[data-testid="pillar-year"]')
+        pd4 = page4.inner_text('[data-testid="pillar-day"]')
+        ph4 = page4.inner_text('[data-testid="pillar-hour"]')
+        check('D09 JA pillar labels 年柱/月柱/日柱/時柱', '年柱' in py4 and '月柱' in page4.inner_text('[data-testid="pillar-month"]') and '日柱' in pd4 and '時柱' in ph4)
+        check('D10 JA year pillar 丁丑 (ひのと・うし)', '丁' in py4 and '丑' in py4 and 'ひのと' in py4 and 'うし' in py4, py4.replace('\n', ' '))
+        check('D11 JA day master tag 日干 and 通変星', '日干' in pd4 and '正官' in py4, pd4.replace('\n', ' '))
+        res_text_ja = page4.inner_text('main.result-main')
+        check('D12 JA sections use 命式/通変星/大運/五行', all(w in res_text_ja for w in ['命式', '通変星', '大運', '五行', '二十四節気']), '')
+        ef4 = page4.inner_text('[data-testid="element-fire"]')
+        check('D13 JA fire element 3/8 38%', '3/8' in ef4 and '38%' in ef4, ef4.replace('\n', ' '))
+        check('D14 JA luck 順行 and 4歳', '順行' in page4.inner_text('[data-testid="luck-direction"]') and '4歳' in page4.inner_text('[data-testid="luck-start-age"]'),
+              page4.inner_text('[data-testid="luck-direction"]') + ' / ' + page4.inner_text('[data-testid="luck-start-age"]'))
+        check('D15 JA reference term 立春', '立春' in page4.inner_text('[data-testid="luck"]'), page4.inner_text('[data-testid="luck"]').replace('\n', ' ')[:140])
+        page4.click('[data-testid="calc-details"] summary')
+        page4.wait_for_timeout(120)
+        cd4 = page4.inner_text('[data-testid="calc-details"]')
+        check('D16 JA calc details 真太陽時 09:46 and 均時差', '09:46' in cd4 and '真太陽時' in cd4 and '均時差' in cd4, cd4.replace('\n', ' ')[:160])
+        check('D17 JA calc details lunar date 1997-12-25', '1997-12-25' in cd4, cd4.replace('\n', ' ')[:200])
+        page4.click('[data-testid="calc-details"] summary')
+        ok, d = overflow(page4)
+        check('D18 JA result no overflow (390)', ok, d)
+        page4.screenshot(path=os.path.join(shots, 'ja-result-top.png'))
+        page4.screenshot(path=os.path.join(shots, 'ja-result-full.png'), full_page=True)
+
+        stats_ja = canvas_stats(page4)
+        check('D19 JA share canvas 1080x1080 painted', stats_ja['w'] == 1080 and stats_ja['h'] == 1080 and stats_ja['dark'] > 10 and stats_ja['red'] > 10, stats_ja)
+        try:
+            with page4.expect_download(timeout=15000) as dl4:
+                page4.click('[data-testid="download-card"]')
+            dl4v = dl4.value
+            card_ja_path = os.path.join(shots, 'sharecard_ja.png')
+            dl4v.save_as(card_ja_path)
+            check('D20 JA share card downloaded PNG', os.path.getsize(card_ja_path) > 20000, f"name={dl4v.suggested_filename} size={os.path.getsize(card_ja_path)}")
+        except Exception as e:  # noqa
+            check('D20 JA share card downloaded PNG', False, str(e))
+        page4.click('[data-testid="ratio-9x16"]')
+        page4.wait_for_timeout(200)
+        stats_ja2 = canvas_stats(page4)
+        check('D21 JA story canvas 1080x1920 painted', stats_ja2['w'] == 1080 and stats_ja2['h'] == 1920 and stats_ja2['dark'] > 10, stats_ja2)
+        ok, d = overflow(page4)
+        check('D22 JA no overflow with story preview (390)', ok, d)
+        page4.locator('[data-testid="energy-card"]').screenshot(path=os.path.join(shots, 'ja-card-story.png'))
+        page4.click('[data-testid="ratio-1x1"]')
+        page4.wait_for_timeout(150)
+
+        pricing_ja = page4.inner_text('[data-testid="pricing-section"]')
+        for needle in ['¥680', '$4.99', '¥1,480', '$9.99', '¥1,180', '$7.99', '¥1,980', '$12.99', '2027年 新年の運勢', '総合四柱推命レポート', 'ふたりの相性', 'お得なセット']:
+            check(f'D23 JA pricing shows {needle}', needle in pricing_ja)
+        check('D24 JA four product cards & four locked previews', page4.locator('[data-testid^="product-"]').count() == 4 and page4.locator('.lock-card').count() == 4)
+        page4.click('[data-testid="buy-full"]')
+        page4.wait_for_selector('[data-testid="checkout-modal"]')
+        modal_ja = page4.inner_text('[data-testid="checkout-modal"]')
+        check('D25 JA modal shows ¥1,480 & refund consent', '¥1,480' in modal_ja and '返金' in modal_ja, modal_ja.replace('\n', ' ')[:120])
+        page4.click('[data-testid="continue-payment"]', force=True)
+        page4.wait_for_timeout(150)
+        check('D26 JA unchecked consent blocks payment', page4.locator('[data-testid="coming-soon"]').count() == 0 and 'チェック' in page4.inner_text('[data-testid="checkout-modal"]'))
+        page4.check('[data-testid="refund-confirm"]')
+        page4.click('[data-testid="continue-payment"]')
+        page4.wait_for_selector('[data-testid="coming-soon"]')
+        cs_ja = page4.inner_text('[data-testid="coming-soon"]')
+        check('D27 JA coming soon modal shown honestly', '準備中' in cs_ja, cs_ja.replace('\n', ' ')[:100])
+        page4.click('[data-testid="modal-close"]')
+        page4.wait_for_timeout(150)
+        ok, d = overflow(page4)
+        check('D28 JA no overflow after modal (390)', ok, d)
+
+        page4.goto(base + '#/legal/privacy')
+        page4.wait_for_selector('[data-testid="legal-privacy"]')
+        page4.wait_for_timeout(150)
+        check('D29 JA privacy title', page4.inner_text('[data-testid="legal-privacy"] h1') == 'プライバシーポリシー', page4.inner_text('[data-testid="legal-privacy"] h1'))
+        check('D30 JA privacy sections >= 10', page4.locator('[data-testid="legal-privacy"] .legal-section').count() >= 10, page4.locator('[data-testid="legal-privacy"] .legal-section').count())
+        ok, d = overflow(page4)
+        check('D31 JA legal no overflow', ok, d)
+        page4.screenshot(path=os.path.join(shots, 'ja-legal-privacy.png'))
+        for key, title_ja in [('terms', '利用規約'), ('refund', '返金ポリシー'), ('disclaimer', 'エンタメ免責事項')]:
+            page4.goto(base + f'#/legal/{key}')
+            page4.wait_for_selector(f'[data-testid="legal-{key}"]')
+            check(f'D32 JA legal {key} title', page4.inner_text(f'[data-testid="legal-{key}"] h1') == title_ja, page4.inner_text(f'[data-testid="legal-{key}"] h1'))
+
+        # language switch ja → en → ko → ja
+        page4.goto(base + '#/legal/privacy')
+        page4.wait_for_selector('[data-testid="legal-privacy"]')
+        page4.click('[data-testid="lang-en"]')
+        page4.wait_for_timeout(150)
+        check('D33 JA → EN switch', page4.inner_text('[data-testid="legal-privacy"] h1') == 'Privacy Policy' and page4.evaluate('document.documentElement.lang') == 'en')
+        page4.click('[data-testid="lang-ko"]')
+        page4.wait_for_timeout(150)
+        check('D34 EN → KO switch', page4.inner_text('[data-testid="legal-privacy"] h1') == '개인정보처리방침' and page4.evaluate('document.documentElement.lang') == 'ko')
+        page4.click('[data-testid="lang-ja"]')
+        page4.wait_for_timeout(150)
+        check('D35 KO → JA switch back', page4.inner_text('[data-testid="legal-privacy"] h1') == 'プライバシーポリシー' and page4.evaluate('document.documentElement.lang') == 'ja')
+
+        # stored language wins over browser language
+        page4.evaluate("localStorage.setItem('sajumemo:lang', 'en')")
+        page4.reload(wait_until='networkidle')
+        page4.wait_for_selector('[data-testid="legal-privacy"]')
+        page4.wait_for_timeout(150)
+        check('D36 stored language overrides ja-JP browser', page4.get_attribute('[data-testid="lang-en"]', 'aria-pressed') == 'true' and page4.evaluate('document.documentElement.lang') == 'en')
+        page4.click('[data-testid="lang-ja"]')
+        page4.wait_for_timeout(150)
+
+        # 360px compact header with three-language toggle
+        page4.goto(base + '#/')
+        page4.wait_for_selector('[data-testid="home-page"]')
+        page4.set_viewport_size({'width': 360, 'height': 740})
+        page4.wait_for_timeout(200)
+        ok, d = overflow(page4)
+        check('D37 JA home no overflow (360)', ok, d)
+        hs360 = header_toggle_stats(page4)
+        check('D38 JA toggle fits one row at 360 (no wrap/clip/overlap)', hs360['count'] == 3 and hs360['within'] and hs360['oneRow'] and hs360['noOverlap'] and hs360['headerH'] <= 68, hs360)
+        page4.screenshot(path=os.path.join(shots, 'ja-home-360.png'))
+        fill_and_submit(page4, nickname='はる', year=1998, month=1, day=23, hour=10, minute=30, gender='female')
+        page4.wait_for_selector('[data-testid="result-page"]')
+        page4.wait_for_timeout(250)
+        ok, d = overflow(page4)
+        check('D39 JA result no overflow (360)', ok, d)
+        page4.screenshot(path=os.path.join(shots, 'ja-result-360.png'))
+        page4.set_viewport_size({'width': 390, 'height': 844})
+        page4.wait_for_timeout(150)
+
+        # unknown time in JA
+        page4.goto(base + '#/')
+        page4.wait_for_selector('[data-testid="home-page"]')
+        page4.wait_for_timeout(150)
+        page4.check('[data-testid="time-unknown"]')
+        page4.click('[data-testid="submit-chart"]')
+        page4.wait_for_selector('[data-testid="result-page"]')
+        page4.wait_for_timeout(200)
+        check('D40 JA unknown time shows 時刻不明 pillar', '時刻不明' in page4.inner_text('[data-testid="pillar-hour-empty"]'), page4.inner_text('[data-testid="pillar-hour-empty"]').replace('\n', ' '))
+        check('D41 JA unknown time noon note', '正午' in page4.inner_text('[data-testid="luck"]'))
+
+        check('D42 zero console errors (ja mobile)', log4.console_errors == [], log4.console_errors[:3])
+        check('D43 zero page errors (ja mobile)', log4.page_errors == [], log4.page_errors[:3])
+        check('D44 zero failed requests (ja mobile)', log4.failed == [], log4.failed[:3])
+        check('D45 zero external requests (ja mobile)', log4.external == [], log4.external[:5])
+        ctx4.close()
 
         browser.close()
 

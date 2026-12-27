@@ -70,7 +70,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
     document.title =
       lang === 'ko'
-        ? 'SajuMemo · 사주메모 — 네 사주를, 한 장의 기록으로'
+        ? 'SajuMemo · 사주메모 — 당신의 사주를, 한 장의 기록으로'
         : 'SajuMemo — Your Four Pillars, as a field note';
   }, [lang]);
 

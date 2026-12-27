@@ -9,7 +9,7 @@ export const UI = {
     navChart: '내 사주',
 
     heroEyebrow: 'K-Saju · 자기이해 리포트',
-    heroTitle: '네 사주를,\n한 장의 기록으로.',
+    heroTitle: '당신의 사주를,\n한 장의 기록으로.',
     heroLede:
       '생년월일과 태어난 곳, 시간만 있으면 돼요. 24절기와 진태양시로 계산한 사주를 에디토리얼 리포트와 공유용 에너지 카드로 정리해 드려요.',
     heroCta: '무료로 사주 보기',

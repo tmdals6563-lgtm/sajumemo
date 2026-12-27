@@ -155,7 +155,7 @@ def main():
         check('A03 CSP meta present with connect-src none', "connect-src 'none'" in csp and "script-src 'self'" in csp, csp[:80])
         ok, d = overflow(page)
         check('A04 home no horizontal overflow (390)', ok, d)
-        check('A05 hero title ko', '네 사주를' in page.inner_text('.hero-title'))
+        check('A05 hero title ko', '당신의 사주를' in page.inner_text('.hero-title'))
         page.screenshot(path=os.path.join(shots, 'ko-home-top.png'))
         page.screenshot(path=os.path.join(shots, 'ko-home-full.png'), full_page=True)
 

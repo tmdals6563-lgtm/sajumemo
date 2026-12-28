@@ -19,6 +19,13 @@ export function Header() {
 
   return (
     <header className="site-header">
+      <div className="dancheong" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
       <div className="shell header-inner">
         <a className="brand" href="#/" aria-label={`${t.brand} — ${t.navHome}`}>
           <BrandMark size={38} />

@@ -1,5 +1,7 @@
 import { BirthForm } from '../components/BirthForm';
 import { SealStamp } from '../components/BrandMark';
+import { BookPlate, HeroInk } from '../components/KoreanDecor';
+import { ObanggiIcon, RiceIcon, YutIcon } from '../components/OracleIcons';
 import { ORACLE_UI } from '../oracle/oracleCopy';
 import { useApp } from '../state/AppContext';
 
@@ -20,6 +22,8 @@ export function HomePage() {
       <section className="hero">
         <div className="shell hero-grid">
           <div className="hero-copy">
+            <HeroInk />
+            <BookPlate />
             <div className="hero-eyebrow-row">
               <span className="eyebrow">{t.heroEyebrow}</span>
               <SealStamp size={24} />
@@ -57,7 +61,7 @@ export function HomePage() {
             <li>
               <a className="oracle-teaser-card" href="#/oracle/obanggi" data-testid="home-oracle-obanggi">
                 <span className="oracle-teaser-glyph" aria-hidden="true">
-                  旗
+                  <ObanggiIcon size={30} />
                 </span>
                 <span className="oracle-teaser-body">
                   <strong>{o.obanggiName}</strong>
@@ -71,7 +75,7 @@ export function HomePage() {
             <li>
               <a className="oracle-teaser-card" href="#/oracle/rice" data-testid="home-oracle-rice">
                 <span className="oracle-teaser-glyph" aria-hidden="true">
-                  米
+                  <RiceIcon size={30} />
                 </span>
                 <span className="oracle-teaser-body">
                   <strong>{o.riceName}</strong>
@@ -85,7 +89,7 @@ export function HomePage() {
             <li>
               <a className="oracle-teaser-card" href="#/oracle/yut" data-testid="home-oracle-yut">
                 <span className="oracle-teaser-glyph" aria-hidden="true">
-                  柶
+                  <YutIcon size={30} />
                 </span>
                 <span className="oracle-teaser-body">
                   <strong>{o.yutName}</strong>

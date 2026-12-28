@@ -25,6 +25,7 @@ export function ReadingSection() {
           const copy = product[lang];
           return (
             <article key={product.id} className="card reading-card" data-testid={`reading-${product.id}`}>
+              <span className="lattice-band" aria-hidden="true" />
               <div className="reading-top">
                 <h3>{copy.name}</h3>
                 <span className="reading-badge">{t.readingTag}</span>

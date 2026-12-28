@@ -1030,3 +1030,118 @@ html[lang='ja'] .oracle-card-cta {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Korean visual system v2 — oracles (hanok cards, seal-icon frames, obangsaek stripes)
+   ========================================================================== */
+
+:is(.oracle-card, .oracle-teaser-card, .oracle-stage-card, .oracle-result, .oracle-cta, .rice-question-card) {
+  position: relative;
+  border: 1px solid var(--frame-outer);
+  outline: 1px solid var(--frame-inner);
+  outline-offset: -5px;
+  border-radius: 3px;
+  background-color: var(--bg-elev);
+  background-image: var(--card-sheen), var(--br-corner), var(--br-corner), var(--br-corner), var(--br-corner),
+    var(--br-corner), var(--br-corner), var(--br-corner), var(--br-corner), var(--hanji-grain-soft);
+  background-position: 0 0, left 6px top 6px, left 6px top 6px, right 6px top 6px, right 6px top 6px,
+    left 6px bottom 6px, left 6px bottom 6px, right 6px bottom 6px, right 6px bottom 6px, 0 0;
+  background-size: 100% 100%, 11px 2px, 2px 11px, 11px 2px, 2px 11px, 11px 2px, 2px 11px, 11px 2px, 2px 11px,
+    260px 260px;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat,
+    repeat;
+  box-shadow: var(--shadow);
+}
+
+.oracle-card {
+  overflow: hidden;
+  padding-top: 28px;
+}
+.oracle-teaser-card:hover,
+.oracle-card:hover {
+  border-color: var(--seal);
+}
+
+/* five-colour / wood-coloured hairline at the top of each hub card */
+.oracle-card-stripe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  pointer-events: none;
+}
+.oracle-card-stripe i {
+  display: block;
+}
+.oracle-card-obanggi .oracle-card-stripe i:nth-child(1) { background: #2f5b7c; }
+.oracle-card-obanggi .oracle-card-stripe i:nth-child(2) { background: #b2432f; }
+.oracle-card-obanggi .oracle-card-stripe i:nth-child(3) { background: #c9a14e; }
+.oracle-card-obanggi .oracle-card-stripe i:nth-child(4) { background: #efe6d2; }
+.oracle-card-obanggi .oracle-card-stripe i:nth-child(5) { background: #2c2a27; }
+.oracle-card-rice .oracle-card-stripe,
+.oracle-card-yut .oracle-card-stripe {
+  grid-template-columns: 1fr;
+}
+.oracle-card-rice .oracle-card-stripe i,
+.oracle-card-yut .oracle-card-stripe i {
+  display: none;
+}
+.oracle-card-rice .oracle-card-stripe {
+  background: linear-gradient(90deg, #b08a45, #cfa958 52%, #8f6a30);
+}
+.oracle-card-yut .oracle-card-stripe {
+  background: linear-gradient(90deg, #8f6a30, #c08f45 35%, #6e4f24 68%, #a87c3a);
+}
+
+.oracle-card-icon {
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--frame-outer);
+  border-radius: 3px;
+  background-color: var(--bg);
+  color: inherit;
+  box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px var(--frame-inner);
+  overflow: hidden;
+}
+.oracle-teaser-glyph {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--frame-outer);
+  border-radius: 3px;
+  background-color: var(--bg);
+  color: inherit;
+  box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px var(--frame-inner);
+}
+
+/* lattice band space on stage / result / cta cards */
+.oracle-stage-card {
+  padding-top: clamp(30px, 3.6vw, 40px);
+}
+.oracle-result {
+  padding-top: clamp(32px, 3.8vw, 44px);
+}
+.oracle-cta {
+  padding-top: clamp(28px, 3.4vw, 38px);
+}
+
+/* seal-like medallions and straight chips */
+.obanggi-medallion {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px rgba(248, 243, 233, 0.42), inset 0 0 0 4px rgba(31, 29, 26, 0.16),
+    0 12px 20px -14px rgba(31, 29, 26, 0.55);
+}
+.obanggi-medallion-white {
+  box-shadow: inset 0 0 0 1px rgba(31, 29, 26, 0.35), inset 0 0 0 5px rgba(255, 255, 255, 0.3);
+}
+.obanggi-flag-roll {
+  border-radius: 3px 3px 2px 2px;
+}
+.oracle-fact,
+.oracle-action,
+.yut-slot,
+.oracle-share-preview canvas {
+  border-radius: 2px;
+}

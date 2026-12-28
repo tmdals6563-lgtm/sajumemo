@@ -115,6 +115,7 @@ export function BirthForm() {
 
   return (
     <form className="card form-card" id="birth-form" onSubmit={handleSubmit} noValidate>
+      <span className="lattice-band" aria-hidden="true" />
       <div className="form-head">
         <span className="eyebrow">{t.formEyebrow}</span>
         <h2>{t.formTitle}</h2>

@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { AdSlot } from '../components/AdSlot';
+import { AffiliateSlot } from '../components/AffiliateSlot';
 import { SealStamp } from '../components/BrandMark';
+import { SupportCard } from '../components/SupportCard';
 import { OracleCta, OracleShareCard, OracleTopBar, useOracleTitle } from '../components/oracle/OracleShared';
 import { ORACLE_UI } from '../oracle/oracleCopy';
 import type { OracleCard } from '../oracle/oracleShareCard';
@@ -244,9 +247,12 @@ export function YutPage() {
           </div>
 
           <OracleShareCard card={card} />
+          <SupportCard variant="inline" />
         </section>
       )}
 
+      {complete && <AdSlot id="oracle" />}
+      {complete && <AffiliateSlot placement="oracle" />}
       <OracleCta />
       <p className="fine-print oracle-disclaimer">{o.disclaimer}</p>
     </main>

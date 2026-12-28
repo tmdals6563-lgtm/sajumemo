@@ -1,10 +1,13 @@
+import { AdSlot } from '../components/AdSlot';
+import { AffiliateSlot } from '../components/AffiliateSlot';
 import { SealStamp } from '../components/BrandMark';
 import { CalculationDetails } from '../components/CalculationDetails';
+import { DeepPreview } from '../components/DeepPreview';
 import { ElementBars } from '../components/ElementBars';
 import { EnergyCard } from '../components/EnergyCard';
-import { LockedPreview } from '../components/LockedPreview';
 import { PillarGrid } from '../components/PillarGrid';
-import { PricingSection } from '../components/PricingSection';
+import { ReadingSection } from '../components/ReadingSection';
+import { SupportCard } from '../components/SupportCard';
 import { TenGodsList } from '../components/TenGodsList';
 import { DAY_MASTER_CONTENT } from '../content/dayMasters';
 import { DAY_PILLAR_CONTENT } from '../content/dayPillars';
@@ -139,6 +142,8 @@ export function ResultPage() {
           </button>
         </div>
       </header>
+
+      <AdSlot id="result" />
 
       <section className="section" aria-labelledby="h-pillars">
         <header className="section-head">
@@ -305,16 +310,20 @@ export function ResultPage() {
         </p>
       </section>
 
-      <section className="section locked-section" aria-labelledby="h-locked">
+      <section className="section deep-section" aria-labelledby="h-deep">
         <header className="section-head">
-          <span className="eyebrow">{lang === 'ko' ? '심층 리포트' : lang === 'ja' ? '深掘りレポート' : 'Deep reading'}</span>
-          <h2 id="h-locked">{t.lockedTitle}</h2>
-          <p className="section-sub">{t.lockedSub}</p>
+          <span className="eyebrow">{t.deepEyebrow}</span>
+          <h2 id="h-deep">{t.deepTitle}</h2>
+          <p className="section-sub">{t.deepSub}</p>
         </header>
-        <LockedPreview />
+        <DeepPreview />
       </section>
 
-      <PricingSection />
+      <ReadingSection />
+
+      <SupportCard />
+
+      <AffiliateSlot placement="result" />
     </main>
   );
 }

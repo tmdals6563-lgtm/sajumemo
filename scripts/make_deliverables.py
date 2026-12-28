@@ -112,7 +112,7 @@ def main():
             'section[aria-labelledby="h-elements"]',
             'section[aria-labelledby="h-luck"]',
             'section[aria-labelledby="h-card"]',
-            '#pricing',
+            'section[aria-labelledby="h-free"]',
         ]):
             path = os.path.join(work, f'ko_{i}.png')
             page.locator(sel).screenshot(path=path)
@@ -142,7 +142,7 @@ def main():
             'section[aria-labelledby="h-pillars"]',
             'section[aria-labelledby="h-daymaster"]',
             'section[aria-labelledby="h-card"]',
-            '#pricing',
+            'section[aria-labelledby="h-free"]',
         ]):
             path = os.path.join(work, f'en_{i}.png')
             page2.locator(sel).screenshot(path=path)

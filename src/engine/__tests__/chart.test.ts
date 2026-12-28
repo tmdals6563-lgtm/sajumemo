@@ -5,7 +5,7 @@ import { DAY_PILLAR_CONTENT } from '../../content/dayPillars';
 import { ELEMENT_CONTENT } from '../../content/elements';
 import { TEN_GOD_CONTENT } from '../../content/tenGods';
 import { LEGAL, LEGAL_KEYS } from '../../content/legal';
-import { PRODUCTS, formatJPY, productPrice } from '../../content/products';
+import { DEEP_PREVIEWS, PRODUCTS } from '../../content/products';
 import { termName } from '../../content/terms';
 import { SUPPORTED_LANGS, langFromTag } from '../../i18n/lang';
 import { UI } from '../../i18n/ui';
@@ -463,12 +463,19 @@ describe('data integrity', () => {
     expect(Object.keys(DAY_PILLAR_CONTENT)).toHaveLength(60);
     expect(Object.keys(TEN_GOD_CONTENT)).toHaveLength(10);
     expect(PRODUCTS.map((p) => p.id)).toEqual(['newyear2027', 'full', 'couple', 'bundle']);
-    expect(PRODUCTS.map((p) => [p.priceUSD, p.priceKRW])).toEqual([
-      [4.99, 5900],
-      [9.99, 9900],
-      [7.99, 7900],
-      [12.99, 12900],
-    ]);
+    for (const p of PRODUCTS) {
+      expect(p.questions).toBeGreaterThan(0);
+      expect(p.ko.features.length).toBeGreaterThanOrEqual(3);
+      expect(p.en.features.length).toBe(p.ko.features.length);
+      expect(p.ja.features.length).toBe(p.ko.features.length);
+      expect(p.ko.name.length).toBeGreaterThan(0);
+    }
+    expect(DEEP_PREVIEWS.map((d) => d.id)).toEqual(['temperament', 'love', 'wealth', 'arc']);
+    for (const d of DEEP_PREVIEWS) {
+      expect(d.ko.title.length).toBeGreaterThan(0);
+      expect(d.en.hint.length).toBeGreaterThan(0);
+      expect(d.ja.title.length).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -511,7 +518,7 @@ describe('Japanese (ja) locale — complete third language', () => {
       expect(LEGAL[key].ja.sections.length).toBe(LEGAL[key].ko.sections.length);
       expect(LEGAL[key].ja.sections.length).toBe(LEGAL[key].en.sections.length);
       expect(LEGAL[key].ja.title.length).toBeGreaterThan(0);
-      expect(LEGAL[key].ja.updated).toBe('2026-12-27');
+      expect(LEGAL[key].ja.updated).toBe('2026-12-28');
       expect(JSON.stringify(LEGAL[key].ja)).not.toContain('undefined');
     }
     expect(LEGAL.terms.ja.title).toBe('利用規約');
@@ -520,20 +527,13 @@ describe('Japanese (ja) locale — complete third language', () => {
     expect(LEGAL.disclaimer.ja.title).toBe('エンタメ免責事項');
   });
 
-  it('prices Japanese products in JPY alongside the KRW/USD prices', () => {
-    expect(PRODUCTS.map((p) => p.priceJPY)).toEqual([680, 1480, 1180, 1980]);
-    expect(formatJPY(1480)).toBe('¥1,480');
-    expect(productPrice(PRODUCTS[1], 'ja')).toEqual({ primary: '¥1,480', secondary: '$9.99' });
-    expect(productPrice(PRODUCTS[1], 'ko').primary).toBe('9,900원');
-    expect(productPrice(PRODUCTS[1], 'en').primary).toBe('$9.99');
-    expect(productPrice(PRODUCTS[0], 'ja').primary).toBe('¥680');
-    expect(productPrice(PRODUCTS[2], 'ja').primary).toBe('¥1,180');
-    expect(productPrice(PRODUCTS[3], 'ja').primary).toBe('¥1,980');
+  it('free + ads model: product copy is complete in Japanese and carries no prices', () => {
     for (const p of PRODUCTS) {
       expect(p.ja.name.length).toBeGreaterThan(0);
       expect(p.ja.features.length).toBe(p.ko.features.length);
       expect(p.ja.tagline.length).toBeGreaterThan(0);
     }
+    expect(JSON.stringify(PRODUCTS)).not.toMatch(/\$\s?\d|¥\s?\d|\d[\d,]*\s?원|price/i);
   });
 
   it('has Japanese copy for every day master, day pillar, element, ten god and city', () => {

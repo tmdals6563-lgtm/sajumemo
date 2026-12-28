@@ -1,10 +1,10 @@
 # SajuMemo · 사주메모
 
-**Your Four Pillars, read like a field note.** A Korean / English / Japanese Saju (四柱 · 四柱推命) web app for self-reflection and entertainment — free on-device chart, shareable energy card, and previews of paid readings.
+**Your Four Pillars, read like a field note.** A Korean / English / Japanese Saju (四柱 · 四柱推命) web app for self-reflection and entertainment — free on-device chart, shareable energy card, traditional oracles and sample readings, run as a free + ads service with optional reader support and affiliate slots.
 
 - Live: https://tmdals6563-lgtm.github.io/sajumemo/
 - Stack: React 19 + Vite + TypeScript, static site on GitHub Pages (hash routing — no 404 on refresh)
-- M1 scope: **100% on-device calculation.** No server, no accounts, no cookies, no analytics, no payment.
+- M1 scope: **100% on-device calculation.** No server, no accounts, no cookies, no analytics, no payment. Free + ads model: ad slots, support card and affiliate card exist in the UI but stay off (hidden markers / disabled button) until IDs are set at build time.
 
 ## What M1 does
 
@@ -15,17 +15,17 @@
   - Overseas uses the city’s IANA offset for the birth date (DST-aware) + city longitude.
 - **Free teaser** — four pillars with ten gods, Day Master portrait (10 stems × ko/en/ja), five-element balance, ten gods summary, day-pillar character (60 pillars × ko/en/ja), luck cycle (direction, start age by the 3-days-equals-1-year rule, first three cycles), and a “How this was calculated” disclosure.
 - **Energy card** — canvas → PNG download at 1:1 (1080×1080) or 9:16 (1080×1920). The card contains only derived chart facts (day master, elements, keywords, optional nickname) — **never the birth date**.
-- **Paid product previews (no checkout in M1)** — 2027 New Year Reading $4.99 / 5,900원 / ¥680, Full Saju Report $9.99 / 9,900원 / ¥1,480, Couple Compatibility $7.99 / 7,900원 / ¥1,180, All-in-one Bundle $12.99 / 12,900원 / ¥1,980 (JPY is the reference price for Japanese visitors). Blurred deep-report previews feed a checkout-preview modal with the “no change-of-mind refund once generation starts” consent checkbox; the payment button ends at **“Coming soon — Payment integration in progress.”**
+- **Free + ads model (no checkout)** — the old price grid, checkout modal and locked previews are gone. The result page shows a “deep reading — coming soon” preview (sample wording only, live AI reading honestly marked as not connected yet), four reading types that open the sample report directly, an “about the ads” note, and a **Buy Me a Coffee / Ko-fi** support card. Ad slots (`AdSlot`: `result`, `oracle`, `report-mid`, `report-bottom`) render hidden `data-ad-slot` markers until `VITE_ADSENSE_CLIENT` + slot ids are built in; an affiliate card (`AffiliateSlot`) appears only with `VITE_AFFILIATE_URL` and carries the mandatory disclosure. See [`docs/AD_SETUP_GUIDE.md`](docs/AD_SETUP_GUIDE.md) and [`docs/MONETIZATION_GUIDE.md`](docs/MONETIZATION_GUIDE.md).
 - **Legal (ko/en/ja)** — Terms of Service, Privacy Policy, Refund Policy, Entertainment Disclaimer + a “Delete data on this device” button.
 - **Language & theme** — KO/EN/JA three-way toggle (한 · EN · 日 on phones, full names on desktop; browser language detection `ko*` → ko, `ja*` → ja, otherwise en; stored choice wins), light (hanji ivory + charcoal) and dark (deep slate) themes.
 - **Korean visual accents (subtle)** — CSS-only hanji paper grain (data-URI noise, no external requests), double-line window-frame (창살/문틀) rules, small cinnabar seal (낙관 “命”) stamps, and the five muted obang colours for the element bars (쑥빛·주홍·황토·먹빛·쪽빛). Japanese copy uses standard 四柱推命 terms (命式, 日干, 通変星, 大運, 二十四節気, 真太陽時) and a local Japanese font stack with no web-font requests.
 
 ## What M2 adds (AI report backend · report viewer · sample preview)
 
-- **Sample report preview (works today, no keys, no network)** — every paid product card and the checkout-preview modal now offer **“샘플 리포트 보기 / View sample report / サンプルレポートを見る”**. It opens the real M2 report viewer (`#/report/sample/<product>`) built on-device from the chart you just calculated (or the default `庚午` sample) in ko / en / ja:
+- **Sample report preview (works today, no keys, no network)** — every reading card on the result page offers **“샘플 리포트 보기 / View sample report / サンプルレポートを見る”**. It opens the real M2 report viewer (`#/report/sample/<product>`) built on-device from the chart you just calculated (or the default `庚午` sample) in ko / en / ja:
   - 4 product section sets (`newyear2027` 7 sections, `full` 5, `couple` 3 with a partner sample chart, `bundle` 12), `[일간] [오행] [십신] [대운]` evidence badges, core summary, strengths / cautions, keywords, chart strip.
   - **Follow-up panel** — counter `3 / 3` (bundle `4 / 4`, couple `2 / 2`, newyear `1 / 1`), question input (≤ 300 chars), chart-specific sample answers, ends at `0`.
-  - **Copy unique link**, **Print / Save as PDF** (print CSS hides site chrome), **Delete my data** with a confirmation step, all under a clear `샘플 미리보기 · Sample` banner. The M1 “Coming soon” checkout flow and refund checkbox are untouched.
+  - **Copy unique link**, **Print / Save as PDF** (print CSS hides site chrome), **Delete my data** with a confirmation step, all under a clear `샘플 미리보기 · Sample` banner. Mid/bottom ad slot markers sit between report sections and before the disclaimer.
 - **Live report viewer** (`#/report/<token>`) — reads `VITE_API_BASE_URL/api/reports/<token>`; while no API base is built in it shows an honest “server not connected” panel. With an API it: shows `pending` → “이 사주로 리포트 만들기” (`POST /api/reports`), renders the stored report, answers follow-ups (`POST /api/reports/:token/followups`), and deletes (`DELETE /api/reports/:token`). CSP automatically widens `connect-src` only to the configured API origin.
 - **Cloudflare Worker backend (`api/`)** — plain fetch router (`api/worker.ts`) with strict input validation; `POST /api/reports`, `GET/DELETE /api/reports/:token`, `POST /api/reports/:token/followups`, `POST /api/webhooks/lemonsqueezy`, `GET /api/health`.
   - LLM adapters for OpenAI / Anthropic / Gemini (keys only from Worker secrets) with fixed ko/en/ja system prompts: no Barnum statements, evidence tags required, no AI tone; only the validated sanitized chart payload reaches the prompt.
@@ -90,7 +90,9 @@ src/
   engine/__tests__/  vitest: boundary, DST, lunar, unknown time, ten gods, luck cycle, privacy contract
   content/           dayMasters (10), dayPillars (60), elements, tenGods, products, legal (4 × ko/en/ja), terms
   i18n/              UI copy (ko/en/ja) + langFromTag()
-  components/        BirthForm, PillarGrid, ElementBars, TenGodsList, EnergyCard, LockedPreview, PricingSection, CheckoutModal, ReportViewer, FollowupPanel, EvidenceBadge, …
+  components/        BirthForm, PillarGrid, ElementBars, TenGodsList, EnergyCard, DeepPreview, ReadingSection, AdSlot, SupportCard, AffiliateSlot, ReportViewer, FollowupPanel, EvidenceBadge, …
+  ads/               ads.ts (AdSense env config), csp.ts (production CSP builder), current.ts
+  monetization/      monetization.ts (donate + affiliate env config), current.ts
   report/            schema.ts (shared report contract), sampleReports.ts (on-device ko/en/ja sample), api.ts (live client)
   pages/             HomePage, ResultPage, LegalPage, ReportPage (#/report/sample/:product, #/report/:token)
   state/             AppContext (language, theme, in-memory chart, toast, device wipe)

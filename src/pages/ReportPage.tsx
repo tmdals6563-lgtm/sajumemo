@@ -330,7 +330,7 @@ export function ReportPage({ route }: { route: ReportRoute }) {
       );
     }
     if (!content) {
-      // Paid link exists, but the chart has not been submitted from a browser yet.
+      // The link exists, but the report has not been built from a browser yet.
       return (
         <main className="shell page-empty" id="main" data-testid="report-pending">
           <div className="hero-eyebrow-row">

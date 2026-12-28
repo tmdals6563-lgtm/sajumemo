@@ -18,7 +18,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-DIST = os.environ.get('SAJUMEMO_DIST', '/workspace/sajumemo-oracles/dist')
+DIST = os.environ.get('SAJUMEMO_DIST', '/workspace/sajumemo/dist')
 SHOTS = '/workspace/tmp/oracle-shots'
 DOWNLOAD_DIR = '/workspace/downloads'
 HANGUL = re.compile('[\uac00-\ud7a3]')
@@ -185,6 +185,31 @@ RICE_SHOT = os.path.join(DOWNLOAD_DIR, '_sajumemo_oracle_rice_20261227.png')
 YUT_SHOT = os.path.join(DOWNLOAD_DIR, '_sajumemo_oracle_yut_20261227.png')
 
 
+def check_oracle_monetization(page, prefix, lang, result_testid):
+    """Support card, hidden ad marker and hidden affiliate marker under an oracle result."""
+    coffee = {'ko': '커피', 'en': 'coffee', 'ja': 'コーヒー'}.get(lang, '커피')
+    soon = {'ko': '준비 중', 'en': 'not open yet', 'ja': '準備中'}.get(lang, '준비 중')
+    support = page.inner_text('[data-testid="support-card"]')
+    btn = page.locator('[data-testid="support-coffee"]')
+    in_result = page.locator(f'[data-testid="{result_testid}"] [data-testid="support-card"]').count() == 1
+    check(f'{prefix}A support card sits inside the oracle result/share area with a coffee button (off until configured)',
+          in_result and coffee in support and soon in support and btn.count() == 1 and btn.is_disabled() and btn.get_attribute('href') is None,
+          support.replace('\n', ' ')[:140])
+    ad = page.locator('[data-testid="ad-slot-oracle"]')
+    order = page.evaluate(
+        """(rid) => { const r = document.querySelector(`[data-testid="${rid}"]`); const n = r && r.nextElementSibling; return n ? (n.getAttribute('data-testid') || '') : ''; }""",
+        result_testid,
+    )
+    check(f'{prefix}B oracle ad slot marker comes right after the result card, hidden while unconfigured',
+          ad.count() == 1 and ad.get_attribute('data-ad-slot') == 'oracle' and ad.get_attribute('data-ad-provider') == 'none' and not ad.is_visible() and order == 'ad-slot-oracle',
+          f'count={ad.count()} next={order}')
+    aff = page.locator('[data-testid="affiliate-slot-oracle"]')
+    check(f'{prefix}C oracle affiliate slot marker present in DOM, hidden while unconfigured',
+          aff.count() == 1 and aff.get_attribute('data-affiliate-slot') == 'oracle' and aff.get_attribute('data-affiliate-provider') == 'none' and not aff.is_visible())
+    ok, d = overflow(page)
+    check(f'{prefix}D oracle result with support/ad slots no horizontal overflow', ok, d)
+
+
 def run_obanggi_flow(page, tag_prefix, lang, expected_names, shot=None, name_map=None):
     page.click('[data-testid="oracle-card-obanggi"]')
     page.wait_for_selector('[data-testid="oracle-obanggi-page"]')
@@ -231,6 +256,7 @@ def run_obanggi_flow(page, tag_prefix, lang, expected_names, shot=None, name_map
           f'{fname} / {size}')
     ok, d = overflow(page)
     check(f'{tag_prefix}11 obanggi result no horizontal overflow', ok, d)
+    check_oracle_monetization(page, f'{tag_prefix}11', lang, 'obanggi-result')
 
     if shot:
         shot_at_result(page, '[data-testid="obanggi-result"]', shot)
@@ -374,6 +400,7 @@ def main():
               fname == f'sajumemo-rice-{count}.png' and isinstance(size, int) and size > 20000, f'{fname} / {size}')
         ok, d = overflow(page)
         check('A29 rice result no horizontal overflow (390)', ok, d)
+        check_oracle_monetization(page, 'A29', 'ko', 'rice-result')
 
         shot_at_result(page, '[data-testid="rice-result"]', RICE_SHOT)
 
@@ -467,6 +494,7 @@ def main():
               fname == f'sajumemo-yut-{code}.png' and isinstance(size, int) and size > 20000, f'{fname} / {size}')
         ok, d = overflow(page)
         check('A46 yut result no horizontal overflow (390)', ok, d)
+        check_oracle_monetization(page, 'A46', 'ko', 'yut-result')
 
         shot_at_result(page, '[data-testid="yut-result"]', YUT_SHOT)
 

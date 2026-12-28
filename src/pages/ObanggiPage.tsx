@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { AdSlot } from '../components/AdSlot';
+import { AffiliateSlot } from '../components/AffiliateSlot';
 import { SealStamp } from '../components/BrandMark';
+import { SupportCard } from '../components/SupportCard';
 import { OracleCta, OracleShareCard, OracleTopBar, useOracleTitle } from '../components/oracle/OracleShared';
 import { OBANGGI, OBANGGI_ORDER, rollObanggi, shuffleFlags, type ObanggiId } from '../oracle/obanggi';
 import { ORACLE_UI } from '../oracle/oracleCopy';
@@ -176,9 +179,12 @@ export function ObanggiPage() {
           </div>
 
           <OracleShareCard card={card} />
+          <SupportCard variant="inline" />
         </section>
       )}
 
+      {picked && <AdSlot id="oracle" />}
+      {picked && <AffiliateSlot placement="oracle" />}
       <OracleCta />
       <p className="fine-print oracle-disclaimer">{o.disclaimer}</p>
     </main>

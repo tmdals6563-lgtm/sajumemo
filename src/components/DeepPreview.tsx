@@ -1,7 +1,8 @@
-import { LOCKED_PREVIEWS } from '../content/products';
+import { DEEP_PREVIEWS } from '../content/products';
 import type { Lang } from '../engine/types';
 import { useApp } from '../state/AppContext';
 
+/** Example wording only — shown blurred as a preview of what the deep reading will cover. */
 const SAMPLE: Record<string, Record<Lang, string>> = {
   temperament: {
     ko: '겉으로는 차분하지만 안쪽에는 쉽게 휘지 않는 기준이 자리하고 있습니다. 십신의 배열을 따라가 보면 결정을 내릴 때 감정보다 오래 쌓아 온 판단이 먼저 움직이고, 사람들 사이에서 조용히 중심을 잡는 자리로 흐르는 결이 보입니다. 이 기질이 다칠 때와 빛날 때를 함께 짚어 봅니다.',
@@ -25,25 +26,21 @@ const SAMPLE: Record<string, Record<Lang, string>> = {
   },
 };
 
-export function LockedPreview() {
+/**
+ * Honest preview of the deep reading that is still being prepared.
+ * No lock, no price: it says plainly that the live AI reading is not connected yet and links
+ * to the working sample report instead.
+ */
+export function DeepPreview() {
   const { t, lang } = useApp();
-  const scrollToPricing = (): void => {
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 
   return (
-    <div className="locked-wrap" data-testid="locked-preview">
-      <div className="locked-grid">
-        {LOCKED_PREVIEWS.map((item) => (
-          <article key={item.id} className="lock-card">
+    <div className="locked-wrap deep-wrap" data-testid="deep-preview">
+      <div className="locked-grid deep-grid">
+        {DEEP_PREVIEWS.map((item) => (
+          <article key={item.id} className="lock-card deep-card">
             <div className="lock-head">
-              <span className="lock-tag">
-                <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor" />
-                  <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" fill="none" stroke="currentColor" strokeWidth="2" />
-                </svg>
-                {t.lockedTag}
-              </span>
+              <span className="lock-tag deep-tag">{t.deepTag}</span>
               <h3>{item[lang].title}</h3>
             </div>
             <p className="lock-hint">{item[lang].hint}</p>
@@ -54,10 +51,10 @@ export function LockedPreview() {
         ))}
       </div>
       <div className="locked-foot">
-        <p className="fine-print">{t.lockedPreviewNote}</p>
-        <button type="button" className="btn btn-outline" data-testid="locked-cta" onClick={scrollToPricing}>
-          {t.lockedCta}
-        </button>
+        <p className="fine-print">{t.deepPreviewNote}</p>
+        <a className="btn btn-outline" data-testid="deep-cta" href="#/report/sample/full">
+          {t.deepCta}
+        </a>
       </div>
     </div>
   );

@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+import { AdSlot } from './AdSlot';
 import { SealStamp } from './BrandMark';
 import { EvidenceBadge } from './EvidenceBadge';
 import { ELEMENT_CONTENT } from '../content/elements';
@@ -44,6 +46,7 @@ export function ReportViewer({ content, chart, partnerChart, lang, productName }
   const { t } = useApp();
   const dmEl = chart ? ELEMENT_CONTENT[chart.dayMaster.element][lang] : null;
   const hasPartner = Boolean(chart && partnerChart);
+  const midAfter = Math.floor((content.sections.length - 1) / 2);
 
   return (
     <>
@@ -114,8 +117,8 @@ export function ReportViewer({ content, chart, partnerChart, lang, productName }
 
       <div className="report-sections">
         {content.sections.map((section, i) => (
+          <Fragment key={section.id}>
           <article
-            key={section.id}
             className="card report-section"
             data-testid="report-section"
             data-section-id={section.id}
@@ -146,6 +149,8 @@ export function ReportViewer({ content, chart, partnerChart, lang, productName }
               )}
             </div>
           </article>
+          {i === midAfter && <AdSlot id="report-mid" />}
+          </Fragment>
         ))}
       </div>
 
@@ -181,6 +186,8 @@ export function ReportViewer({ content, chart, partnerChart, lang, productName }
           </ul>
         </section>
       </div>
+
+      <AdSlot id="report-bottom" />
 
       <p className="fine-print center report-disclaimer" data-testid="report-disclaimer">
         {t.reportDisclaimer}

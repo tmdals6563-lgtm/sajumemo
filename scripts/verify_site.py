@@ -9,6 +9,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import shutil
 import sys
 import threading
@@ -16,6 +17,8 @@ import time
 import urllib.parse
 
 from playwright.sync_api import sync_playwright
+
+HANGUL = re.compile('[\uac00-\ud7a3]')
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.environ.get('SAJUMEMO_DIST', '/workspace/sajumemo/dist')
@@ -232,32 +235,48 @@ def main():
         page.click('[data-testid="ratio-1x1"]')
         page.wait_for_timeout(150)
 
-        # pricing + modal
-        pricing_text = page.inner_text('[data-testid="pricing-section"]')
-        for needle in ['5,900원', '$4.99', '9,900원', '$9.99', '7,900원', '$7.99', '12,900원', '$12.99', '2027 신년 운세', '종합 사주 리포트', '둘이 궁합', '올인원 번들']:
-            check(f'A22 pricing shows {needle}', needle in pricing_text)
-        check('A23 four product cards', page.locator('[data-testid^="product-"]').count() == 4, page.locator('[data-testid^="product-"]').count())
-        check('A24 four locked preview cards', page.locator('.lock-card').count() == 4)
-        page.click('[data-testid="buy-full"]')
-        page.wait_for_selector('[data-testid="checkout-modal"]')
-        modal_text = page.inner_text('[data-testid="checkout-modal"]')
-        check('A25 modal shows price & refund consent', '9,900원' in modal_text and '단순 변심' in modal_text)
-        page.click('[data-testid="continue-payment"]', force=True)
-        page.wait_for_timeout(150)
-        check('A26 unchecked consent blocks payment (hint shown, no coming soon)', page.locator('[data-testid="coming-soon"]').count() == 0 and '체크박스' in page.inner_text('[data-testid="checkout-modal"]'))
-        page.check('[data-testid="refund-confirm"]')
-        page.click('[data-testid="continue-payment"]')
-        page.wait_for_selector('[data-testid="coming-soon"]')
-        cs = page.inner_text('[data-testid="coming-soon"]')
-        check('A27 coming soon modal shown honestly', 'Coming soon — Payment integration in progress' in cs, cs.replace('\n', ' ')[:120])
-        page.screenshot(path=os.path.join(shots, 'ko-modal-comingsoon.png'))
-        page.click('[data-testid="modal-close"]')
-        page.wait_for_timeout(150)
-        check('A28 modal closed', page.locator('[data-testid="checkout-modal"]').count() == 0)
+        # free + ads model (replaces the old pricing grid + checkout modal)
+        result_text = page.inner_text('main.result-main')
+        readings_text = page.inner_text('[data-testid="readings-section"]')
+        for needle in ['2027 신년 운세', '종합 사주 리포트', '둘이 궁합', '올인원 세트', '무료', '광고']:
+            check(f'A22 readings section shows {needle}', needle in readings_text, readings_text.replace('\n', ' ')[:160])
+        check('A23 four reading cards and four sample buttons',
+              page.locator('[data-testid^="reading-"]').count() == 4 and page.locator('[data-testid^="sample-"]').count() == 4,
+              (page.locator('[data-testid^="reading-"]').count(), page.locator('[data-testid^="sample-"]').count()))
+        check('A24 four deep-preview cards (coming soon)', page.locator('.deep-card').count() == 4, page.locator('.deep-card').count())
+        deep_text = page.inner_text('[data-testid="deep-preview"]')
+        check('A25 deep preview honestly marks the live AI reading as coming soon',
+              '준비 중' in page.inner_text('main.result-main') and '예시' in deep_text and '샘플 리포트 보기' in deep_text, deep_text.replace('\n', ' ')[:140])
+        check('A26 no paid price or checkout wording on result page',
+              all(bad not in result_text for bad in ['5,900', '9,900', '7,900', '12,900', '$4.99', '$9.99', '$7.99', '$12.99', '₩', '유료', '결제', '구매', 'Checkout', 'Buy'])
+              and page.locator('[data-testid="checkout-modal"]').count() == 0 and page.locator('[data-testid^="buy-"]').count() == 0, '')
+        free_note = page.inner_text('[data-testid="free-ad-note"]')
+        check('A27 free + ads note explains ads, support and staying free',
+              '광고' in free_note and '무료' in free_note and '준비' in free_note, free_note.replace('\n', ' ')[:140])
+        ad_marker = page.locator('[data-testid="ad-slot-result"]')
+        check('A28 ad slot result marker present in DOM, hidden while unconfigured (no ad script)',
+              ad_marker.count() == 1 and ad_marker.get_attribute('data-ad-slot') == 'result' and ad_marker.get_attribute('data-ad-provider') == 'none' and not ad_marker.is_visible())
+        support_text = page.inner_text('[data-testid="support-card"]')
+        support_btn = page.locator('[data-testid="support-coffee"]')
+        check('A29 support card has Buy Me a Coffee button, off until a support id is configured',
+              '커피 한 잔' in support_text and support_btn.count() == 1 and support_btn.is_disabled() and support_btn.get_attribute('href') is None and '준비 중' in support_text,
+              support_text.replace('\n', ' ')[:140])
+        aff_marker = page.locator('[data-testid="affiliate-slot-result"]')
+        check('A29b affiliate slot marker present in DOM, hidden while unconfigured',
+              aff_marker.count() == 1 and aff_marker.get_attribute('data-affiliate-slot') == 'result' and aff_marker.get_attribute('data-affiliate-provider') == 'none' and not aff_marker.is_visible())
         ok, d = overflow(page)
-        check('A29 no overflow after modal (390)', ok, d)
-
+        check('A29c no overflow with free/ads/support sections (390)', ok, d)
+        page.locator('[data-testid="readings-section"]').screenshot(path=os.path.join(shots, 'ko-readings.png'))
+        page.locator('[data-testid="support-card"]').screenshot(path=os.path.join(shots, 'ko-support.png'))
+        page.locator('[data-testid="deep-preview"]').screenshot(path=os.path.join(shots, 'ko-deep-preview.png'))
         page.screenshot(path=os.path.join(shots, 'ko-result-full.png'), full_page=True)
+
+        # a reading card opens the sample report directly, with no checkout step in between
+        page.click('[data-testid="sample-full"]')
+        page.wait_for_selector('[data-testid="report-page"]')
+        page.wait_for_timeout(250)
+        check('A29d sample button opens the sample report directly (no checkout step)',
+              page.url.endswith('#/report/sample/full') and page.get_attribute('[data-testid="report-page"]', 'data-mode') == 'sample' and page.locator('[data-testid="checkout-modal"]').count() == 0, page.url)
 
         # legal
         page.goto(base + '#/legal/privacy')
@@ -394,7 +413,13 @@ def main():
         page2.screenshot(path=os.path.join(shots, 'en-result-full.png'), full_page=True)
         stats_en = canvas_stats(page2)
         check('B10 EN share canvas painted', stats_en['w'] == 1080 and stats_en['dark'] > 10, stats_en)
-        page2.locator('[data-testid="pricing-section"]').screenshot(path=os.path.join(shots, 'en-pricing.png'))
+        page2.locator('[data-testid="readings-section"]').screenshot(path=os.path.join(shots, 'en-readings.png'))
+        en_result_text = page2.inner_text('main.result-main')
+        en_readings_l = page2.inner_text('[data-testid="readings-section"]').lower()
+        en_support_l = page2.inner_text('[data-testid="support-card"]').lower()
+        check('B10b EN result has free + ads note, support card and no prices',
+              'supported by ads' in en_readings_l and 'buy me a coffee' in en_support_l
+              and all(bad not in en_result_text for bad in ['$4.99', '$9.99', '$7.99', '$12.99', '9,900', 'Paid readings', 'Checkout']))
         page2.locator('[data-testid="energy-card"]').screenshot(path=os.path.join(shots, 'en-card.png'))
         page2.click('[data-testid="theme-toggle"]')
         page2.wait_for_timeout(200)
@@ -523,26 +548,27 @@ def main():
         page4.click('[data-testid="ratio-1x1"]')
         page4.wait_for_timeout(150)
 
-        pricing_ja = page4.inner_text('[data-testid="pricing-section"]')
-        for needle in ['¥680', '$4.99', '¥1,480', '$9.99', '¥1,180', '$7.99', '¥1,980', '$12.99', '2027年 新年の運勢', '総合四柱推命レポート', 'ふたりの相性', 'お得なセット']:
-            check(f'D23 JA pricing shows {needle}', needle in pricing_ja)
-        check('D24 JA four product cards & four locked previews', page4.locator('[data-testid^="product-"]').count() == 4 and page4.locator('.lock-card').count() == 4)
-        page4.click('[data-testid="buy-full"]')
-        page4.wait_for_selector('[data-testid="checkout-modal"]')
-        modal_ja = page4.inner_text('[data-testid="checkout-modal"]')
-        check('D25 JA modal shows ¥1,480 & refund consent', '¥1,480' in modal_ja and '返金' in modal_ja, modal_ja.replace('\n', ' ')[:120])
-        page4.click('[data-testid="continue-payment"]', force=True)
-        page4.wait_for_timeout(150)
-        check('D26 JA unchecked consent blocks payment', page4.locator('[data-testid="coming-soon"]').count() == 0 and 'チェック' in page4.inner_text('[data-testid="checkout-modal"]'))
-        page4.check('[data-testid="refund-confirm"]')
-        page4.click('[data-testid="continue-payment"]')
-        page4.wait_for_selector('[data-testid="coming-soon"]')
-        cs_ja = page4.inner_text('[data-testid="coming-soon"]')
-        check('D27 JA coming soon modal shown honestly', '準備中' in cs_ja, cs_ja.replace('\n', ' ')[:100])
-        page4.click('[data-testid="modal-close"]')
-        page4.wait_for_timeout(150)
+        readings_ja = page4.inner_text('[data-testid="readings-section"]')
+        for needle in ['2027年 新年の運勢', '総合四柱推命レポート', 'ふたりの相性', 'お得なセット', '無料', '広告']:
+            check(f'D23 JA readings section shows {needle}', needle in readings_ja, readings_ja.replace('\n', ' ')[:160])
+        check('D24 JA four reading cards, four deep previews and four sample buttons',
+              page4.locator('[data-testid^="reading-"]').count() == 4 and page4.locator('.deep-card').count() == 4 and page4.locator('[data-testid^="sample-"]').count() == 4,
+              (page4.locator('[data-testid^="reading-"]').count(), page4.locator('.deep-card').count()))
+        ja_result_text = page4.inner_text('main.result-main')
+        check('D25 JA result has no prices or checkout wording',
+              all(bad not in ja_result_text for bad in ['¥680', '¥1,480', '¥1,180', '¥1,980', '$4.99', '$9.99', '有料', '決済', 'Checkout'])
+              and page4.locator('[data-testid="checkout-modal"]').count() == 0 and page4.locator('[data-testid^="buy-"]').count() == 0, '')
+        ja_support = page4.inner_text('[data-testid="support-card"]')
+        check('D26 JA support card offers a coffee button, off until configured, and deep preview says 準備中',
+              'コーヒー' in ja_support and page4.locator('[data-testid="support-coffee"]').is_disabled() and '準備中' in ja_result_text and '準備中' in page4.inner_text('[data-testid="deep-preview"]'),
+              ja_support.replace('\n', ' ')[:120])
+        ja_ad = page4.locator('[data-testid="ad-slot-result"]')
+        check('D27 JA ad slot marker hidden while unconfigured and JA result has zero Hangul',
+              ja_ad.count() == 1 and ja_ad.get_attribute('data-ad-provider') == 'none' and not ja_ad.is_visible() and not HANGUL.search(ja_result_text), HANGUL.findall(ja_result_text)[:5])
         ok, d = overflow(page4)
-        check('D28 JA no overflow after modal (390)', ok, d)
+        check('D28 JA no overflow with free/ads/support sections (390)', ok, d)
+        page4.locator('[data-testid="readings-section"]').screenshot(path=os.path.join(shots, 'ja-readings.png'))
+        page4.locator('[data-testid="support-card"]').screenshot(path=os.path.join(shots, 'ja-support.png'))
 
         page4.goto(base + '#/legal/privacy')
         page4.wait_for_selector('[data-testid="legal-privacy"]')
@@ -630,16 +656,27 @@ def main():
         page5.wait_for_selector('[data-testid="result-page"]')
         page5.wait_for_timeout(300)
 
-        check('E01 four product cards offer a sample report button', page5.locator('[data-testid^="sample-"]').count() == 4, page5.locator('[data-testid^="sample-"]').count())
-        page5.click('[data-testid="buy-full"]')
-        page5.wait_for_selector('[data-testid="checkout-modal"]')
-        check('E02 checkout modal still has refund consent and a sample button', page5.locator('[data-testid="refund-confirm"]').count() == 1 and page5.locator('[data-testid="modal-sample"]').count() == 1)
-        page5.click('[data-testid="modal-sample"]')
+        check('E01 four reading cards offer a sample report button',
+              page5.locator('[data-testid^="reading-"]').count() == 4 and page5.locator('[data-testid^="sample-"]').count() == 4,
+              (page5.locator('[data-testid^="reading-"]').count(), page5.locator('[data-testid^="sample-"]').count()))
+        check('E02 no checkout modal, payment button or checkout wording exists',
+              page5.locator('[data-testid="checkout-modal"]').count() == 0 and page5.locator('[data-testid="continue-payment"]').count() == 0 and page5.locator('[data-testid^="buy-"]').count() == 0
+              and all(bad not in page5.inner_text('main.result-main') for bad in ['결제', '유료', '9,900', '$9.99']))
+        page5.click('[data-testid="sample-full"]')
         page5.wait_for_selector('[data-testid="report-page"]')
         page5.wait_for_timeout(300)
-        check('E03 modal sample button closes modal and opens the sample viewer', page5.locator('[data-testid="checkout-modal"]').count() == 0 and page5.get_attribute('[data-testid="report-page"]', 'data-mode') == 'sample' and page5.url.endswith('#/report/sample/full'), page5.url)
+        check('E03 sample button opens the sample viewer directly', page5.locator('[data-testid="checkout-modal"]').count() == 0 and page5.get_attribute('[data-testid="report-page"]', 'data-mode') == 'sample' and page5.url.endswith('#/report/sample/full'), page5.url)
         badge = page5.inner_text('[data-testid="report-sample-badge"]')
-        check('E04 sample badge clearly marks preview (no payment/server call)', '샘플' in badge and 'Sample' in badge and '서버 호출 없이' in badge, badge.replace('\n', ' ')[:80])
+        check('E04 sample badge clearly marks preview, no server call, live AI still coming soon', '샘플' in badge and 'Sample' in badge and '서버 호출 없이' in badge and '준비 중' in badge, badge.replace('\n', ' ')[:120])
+        mid_ad = page5.locator('[data-testid="ad-slot-report-mid"]')
+        bot_ad = page5.locator('[data-testid="ad-slot-report-bottom"]')
+        check('E04b report has mid + bottom ad slot markers (hidden while unconfigured)',
+              mid_ad.count() == 1 and bot_ad.count() == 1 and mid_ad.get_attribute('data-ad-slot') == 'report-mid' and bot_ad.get_attribute('data-ad-slot') == 'report-bottom'
+              and mid_ad.get_attribute('data-ad-provider') == 'none' and bot_ad.get_attribute('data-ad-provider') == 'none' and not mid_ad.is_visible() and not bot_ad.is_visible())
+        mid_inside = page5.evaluate("() => { const m = document.querySelector('[data-testid=\"ad-slot-report-mid\"]'); const s = document.querySelector('.report-sections'); return !!(m && s && s.contains(m) && m.previousElementSibling && m.previousElementSibling.matches('[data-testid=\"report-section\"]') && m.nextElementSibling && m.nextElementSibling.matches('[data-testid=\"report-section\"]')); }")
+        check('E04c report-mid ad slot sits between two report sections', mid_inside)
+        check('E04d sample report carries no price or checkout wording',
+              all(bad not in page5.inner_text('main.report-main') for bad in ['5,900', '9,900', '₩', '$9.99', '유료', '결제', 'Checkout']))
         title_ko = page5.inner_text('[data-testid="report-title"]')
         check('E05 sample report built from the just-calculated chart (庚 metal day master)', '한낮의 칼날' in title_ko and '도끼와 쇠' in title_ko and '庚(경)' in page5.inner_text('[data-testid="report-summary"]'), title_ko)
         sec_ids = page5.eval_on_selector_all('[data-testid="report-section"]', 'els => els.map(e => e.dataset.sectionId)')
@@ -700,9 +737,9 @@ def main():
         page5.wait_for_timeout(200)
         disp = page5.evaluate("""() => {
           const g = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : 'missing'; };
-          return { header: g('.site-header'), footer: g('.site-footer'), actions: g('[data-testid=\"report-actions\"]'), back: g('.report-back'), section: g('[data-testid=\"report-section\"]'), summary: g('[data-testid=\"report-summary\"]'), bodyBg: getComputedStyle(document.body).backgroundColor, grain: getComputedStyle(document.body, '::before').display };
+          return { header: g('.site-header'), footer: g('.site-footer'), actions: g('[data-testid=\"report-actions\"]'), back: g('.report-back'), section: g('[data-testid=\"report-section\"]'), summary: g('[data-testid=\"report-summary\"]'), ad: g('[data-testid=\"ad-slot-report-mid\"]'), bodyBg: getComputedStyle(document.body).backgroundColor, grain: getComputedStyle(document.body, '::before').display };
         }""")
-        check('E20 print styles hide site chrome and actions', disp['header'] == 'none' and disp['footer'] == 'none' and disp['actions'] == 'none' and disp['back'] == 'none' and disp['grain'] == 'none', disp)
+        check('E20 print styles hide site chrome, actions and ad slots', disp['header'] == 'none' and disp['footer'] == 'none' and disp['actions'] == 'none' and disp['back'] == 'none' and disp['grain'] == 'none' and disp['ad'] == 'none', disp)
         check('E21 print styles keep report content visible on white paper', disp['section'] != 'none' and disp['summary'] != 'none' and disp['bodyBg'] == 'rgb(255, 255, 255)', disp)
         page5.emulate_media(media='screen')
         page5.wait_for_timeout(150)

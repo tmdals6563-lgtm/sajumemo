@@ -16,11 +16,11 @@ export interface LegalDoc {
 }
 
 export const LEGAL_KEYS: LegalKey[] = ['terms', 'privacy', 'refund', 'disclaimer'];
-export const LEGAL_UPDATED = '2026-12-27';
+export const LEGAL_UPDATED = '2026-12-28';
 
-const CONTACT_KO = '문의: hello@sajumemo.app — 이 주소는 M1 기간 동안 아직 개설 전인 자리 표시용 주소입니다. 정식 오픈 시 별도로 안내합니다.';
-const CONTACT_EN = 'Contact: hello@sajumemo.app — this mailbox is a placeholder and is not yet open during M1. We will announce the live address when it opens.';
-const CONTACT_JA = 'お問い合わせ：hello@sajumemo.app — このアドレスはM1期間中の仮のもので、まだ開設していません。正式に開設する際にあらためてお知らせします。';
+const CONTACT_KO = '문의: hello@sajumemo.app — 이 주소는 정식 오픈 전까지 쓰는 자리 표시용 주소입니다. 정식 주소가 열리면 이 페이지에서 안내합니다.';
+const CONTACT_EN = 'Contact: hello@sajumemo.app — this mailbox is a placeholder until launch. The live address will be announced on this page.';
+const CONTACT_JA = 'お問い合わせ：hello@sajumemo.app — このアドレスは正式オープン前の仮のものです。正式なアドレスはこのページでお知らせします。';
 
 export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
   terms: {
@@ -39,14 +39,15 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         {
           heading: '2. 이용 자격',
           paragraphs: [
-            '현재 M1 버전은 회원가입이 없으며, 모든 계산은 이용자의 브라우저 기기 안에서만 이루어집니다. 미성년자가 이용하는 경우에는 보호자의 지도 아래 이용해 주세요.',
+            '현재는 회원가입이 없으며, 모든 계산은 이용자의 브라우저 기기 안에서만 이루어집니다. 미성년자가 이용하는 경우에는 보호자의 지도 아래 이용해 주세요.',
             '타인의 생년월일시 등 개인정보를 입력해 결과를 만들거나 전달할 때에는 본인의 동의를 받아야 합니다.',
           ],
         },
         {
-          heading: '3. 요금과 유료 상품',
+          heading: '3. 무료 이용과 광고',
           paragraphs: [
-            'M1에서는 유료 상품의 구성과 가격만 미리 보여 주며, 실제 결제는 이루어지지 않습니다. 결제 기능이 열리면 상품별 가격·제공 내용·환불 조건을 결제 전에 명확히 안내합니다.',
+            'SajuMemo는 지금 열려 있는 모든 기능을 무료로 제공합니다. 운영 비용은 사이트에 표시되는 광고와 이용자의 자발적인 후원으로 충당하며, 광고나 제휴 링크가 있는 자리에는 “광고” 또는 “제휴” 표시와 대가성 안내를 붙여 읽을거리와 구분합니다.',
+            '나중에 유료 기능(예: 실시간 AI 심층 풀이)을 도입하면 그 기능의 가격, 제공 내용, 환불 조건을 결제 전에 분명히 안내합니다.',
           ],
         },
         {
@@ -97,14 +98,15 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         {
           heading: '2. Who may use it',
           paragraphs: [
-            'The current M1 version has no sign-up, and every calculation is performed only inside your browser on your device. Minors should use the Service with a parent or guardian.',
+            'The current version has no sign-up, and every calculation is performed only inside your browser on your device. Minors should use the Service with a parent or guardian.',
             'If you enter another person’s birth details or share a result that was generated from them, you must have that person’s consent.',
           ],
         },
         {
-          heading: '3. Prices and paid products',
+          heading: '3. Free use and ads',
           paragraphs: [
-            'M1 shows the contents and prices of paid products as previews only; no payment is taken. When checkout opens, the price, what is included and the refund conditions will be clearly shown before payment.',
+            'Everything that is open on SajuMemo right now is free. Running costs are covered by advertising on the site and voluntary support from readers, and any ad or affiliate space is marked “Ad” or “Affiliate” with a disclosure so it stays separate from the readings.',
+            'If paid features (such as live AI deep readings) are introduced later, their price, what is included and refund conditions will be clearly shown before payment.',
           ],
         },
         {
@@ -155,14 +157,15 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         {
           heading: '2. 利用できる方',
           paragraphs: [
-            '現在のM1版には会員登録がなく、計算はすべて利用者のブラウザ内だけで行われます。未成年の方は保護者のもとでご利用ください。',
+            '現在の版には会員登録がなく、計算はすべて利用者のブラウザ内だけで行われます。未成年の方は保護者のもとでご利用ください。',
             '他人の生年月日などを入力して結果を作ったり伝えたりするときは、本人の同意を得てください。',
           ],
         },
         {
-          heading: '3. 料金と有料商品',
+          heading: '3. 無料での利用と広告',
           paragraphs: [
-            'M1では有料商品の内容と価格をプレビューとして表示するだけで、実際の決済は行われません。決済機能を公開するときは、商品ごとの価格・内容・返金条件を決済前に明確に示します。',
+            'SajuMemoでいま公開している機能は、すべて無料でご利用いただけます。運営費はサイトに表示する広告と、利用者からの任意の応援でまかなっており、広告やアフィリエイトの場所には「広告」または「アフィリエイト」の表示と開示文を添えて、読みものと区別しています。',
+            '将来、有料機能（リアルタイムのAI深掘り鑑定など）を導入するときは、その機能の料金・内容・返金条件を決済前に明確に示します。',
           ],
         },
         {
@@ -205,15 +208,16 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
       title: '개인정보처리방침',
       updated: LEGAL_UPDATED,
       intro:
-        'SajuMemo는 생년월일시와 출생지처럼 민감할 수 있는 정보를 다루므로, 필요한 최소한만 다루는 것을 원칙으로 합니다. M1에서는 입력하신 정보가 서버로 전송되지 않습니다.',
+        'SajuMemo는 생년월일시와 출생지처럼 민감할 수 있는 정보를 다루므로, 필요한 최소한만 다루는 것을 원칙으로 합니다. 지금은 광고 스크립트를 불러오지 않으며, 입력하신 정보는 서버로 전송되지 않습니다.',
       sections: [
         {
           heading: '1. 한눈에 보기',
           bullets: [
-            'M1은 회원가입·로그인·쿠키·광고·분석 도구를 사용하지 않습니다.',
+            '회원가입과 로그인이 없습니다.',
             '생년월일, 양/음력, 출생 도시, 태어난 시각, 성별, 닉네임은 브라우저 기기 안에서만 계산에 쓰이며 서버로 전송되지 않습니다.',
             '입력 정보는 탭을 새로고침하거나 닫으면 즉시 사라집니다.',
             '에너지 카드 이미지에는 생년월일 원문이 들어가지 않습니다.',
+            '지금은 광고·분석 도구를 쓰지 않습니다. 광고를 붙이면 이 페이지에서 광고 사업자와 쿠키 사용을 먼저 알려 드립니다.',
           ],
         },
         {
@@ -235,35 +239,43 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         },
         {
           heading: '4. 서버로 전송되는 정보',
-          paragraphs: ['M1 기간에는 서버로 전송되는 정보가 없습니다. 콘텐츠 보안 정책(CSP)의 connect-src 설정도 none으로 막아 두어, 페이지가 실수로라도 외부로 요청을 보낼 수 없습니다.'],
+          paragraphs: ['지금 공개된 화면에서는 서버로 전송되는 정보가 없습니다. 콘텐츠 보안 정책(CSP)의 connect-src 설정도 none으로 막아 두어, 페이지가 실수로라도 외부로 요청을 보낼 수 없습니다.'],
         },
         {
-          heading: '5. AI 리포트 도입 시(M2 예정)',
+          heading: '5. 광고를 붙일 때',
           paragraphs: [
-            '향후 유료 AI 리포트를 도입할 때는 이름·이메일·생년월일시 원문·출생 도시를 제외하고, 계산이 끝난 사주 정보(천간지지, 오행 개수, 십신 등)만 정제해 전송합니다. 이 직렬화 함수는 코드에 buildSanitizedChartPayload로 명시되어 있으며, 원문이 섞여 나가지 않는지 자동 테스트로 검증합니다.',
-            '전송 범위·보관 기간·처리 위탁 업체가 정해지면 결제 전에 이 페이지에서 안내합니다.',
+            'SajuMemo는 광고와 이용자의 자발적인 후원으로 운영되는 무료 서비스입니다. 지금은 광고 스크립트를 불러오지 않아 광고 사업자에게 전달되는 정보가 없습니다.',
+            '광고를 켜면 Google AdSense 같은 광고 사업자가 쿠키나 기기 식별자를 사용해 이용자의 관심에 맞는 광고를 보여 줄 수 있습니다. 광고 사업자, 쿠키 사용 내용, 거부 방법은 광고를 켜기 전에 이 페이지에서 안내합니다.',
+            '광고 영역에는 “광고” 표시를 붙여 사이트의 읽을거리와 구분합니다.',
           ],
         },
         {
-          heading: '6. 보관 기간과 삭제',
+          heading: '6. 실시간 AI 풀이를 도입할 때',
           paragraphs: [
-            'M1은 보관하는 개인정보가 없습니다. 언제든 푸터의 “내 기기 데이터 즉시 지우기” 버튼을 눌러 기기에 저장된 언어·테마 설정을 즉시 삭제할 수 있으며, 탭을 닫으면 입력 정보도 함께 사라집니다.',
+            '실시간 AI 심층 풀이를 도입할 때는 이름·이메일·생년월일시 원문·출생 도시를 제외하고, 계산이 끝난 사주 정보(천간지지, 오행 개수, 십신 등)만 정제해 전송합니다. 이 직렬화 함수는 코드에 buildSanitizedChartPayload로 명시되어 있으며, 원문이 섞여 나가지 않는지 자동 테스트로 검증합니다.',
+            '전송 범위·보관 기간·처리 위탁 업체가 정해지면 이 페이지에서 먼저 안내합니다.',
           ],
         },
         {
-          heading: '7. 국외 이전',
-          paragraphs: ['M1에서는 국외 이전이 없습니다. M2에서 AI 리포트를 도입하게 되면 이전되는 국가, 항목, 시기와 보호 조치를 사전에 안내합니다.'],
+          heading: '7. 보관 기간과 삭제',
+          paragraphs: [
+            '지금은 서버에 보관하는 개인정보가 없습니다. 언제든 푸터의 “내 기기 데이터 즉시 지우기” 버튼을 눌러 기기에 저장된 언어·테마 설정을 즉시 삭제할 수 있으며, 탭을 닫으면 입력 정보도 함께 사라집니다.',
+          ],
         },
         {
-          heading: '8. 이용자의 권리',
-          paragraphs: ['이용자는 자신의 정보에 대해 열람, 정정, 삭제를 요구할 수 있습니다. M1에서는 기기에 저장된 정보가 언어·테마 설정뿐이므로, 버튼 한 번으로 모두 삭제됩니다.'],
+          heading: '8. 국외 이전',
+          paragraphs: ['지금은 국외로 이전되는 정보가 없습니다. 광고를 켜거나 AI 풀이를 도입하게 되면 이전되는 국가, 항목, 시기와 보호 조치를 사전에 안내합니다.'],
         },
         {
-          heading: '9. 아동의 개인정보',
-          paragraphs: ['서비스는 개인정보를 수집하지 않으며, 14세 미만 아동의 개인정보를 의도적으로 수집하지 않습니다.'],
+          heading: '9. 이용자의 권리',
+          paragraphs: ['이용자는 자신의 정보에 대해 열람, 정정, 삭제를 요구할 수 있습니다. 지금 기기에 저장된 정보는 언어·테마 설정뿐이므로, 버튼 한 번으로 모두 삭제됩니다.'],
         },
         {
-          heading: '10. 방침의 변경과 문의',
+          heading: '10. 아동의 개인정보',
+          paragraphs: ['지금은 개인정보를 수집하지 않으며, 14세 미만 아동의 개인정보를 의도적으로 수집하지 않습니다.'],
+        },
+        {
+          heading: '11. 방침의 변경과 문의',
           paragraphs: ['이 방침이 바뀌면 이 페이지에 변경 내용과 최신 날짜를 게시합니다.', CONTACT_KO],
         },
       ],
@@ -272,15 +284,16 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
       title: 'Privacy Policy',
       updated: LEGAL_UPDATED,
       intro:
-        'SajuMemo works with information that can be sensitive — birth date, time and place — so we keep to the minimum needed. In M1, nothing you enter is sent to a server.',
+        'SajuMemo works with information that can be sensitive — birth date, time and place — so we keep to the minimum needed. No ad script is loaded right now, and nothing you enter is sent to a server.',
       sections: [
         {
           heading: '1. At a glance',
           bullets: [
-            'M1 has no sign-up, no login, no cookies, no ads and no analytics.',
+            'There is no sign-up and no login.',
             'Birth date, solar/lunar choice, birth city, birth time, gender and nickname are used only inside your browser and are never sent to a server.',
             'Your entries disappear as soon as you refresh or close the tab.',
             'The energy card image never contains your raw birth date.',
+            'No ad or analytics tools run right now. When ads are switched on, this page will first explain the ad providers and their use of cookies.',
           ],
         },
         {
@@ -303,36 +316,44 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         {
           heading: '4. Information sent to a server',
           paragraphs: [
-            'During M1 nothing is sent to a server. The Content Security Policy also sets connect-src to none, so the page cannot make an outbound request even by mistake.',
+            'Nothing is sent to a server from the pages that are public right now. The Content Security Policy also sets connect-src to none, so the page cannot make an outbound request even by mistake.',
           ],
         },
         {
-          heading: '5. When AI reports arrive (M2, planned)',
+          heading: '5. When ads are switched on',
           paragraphs: [
-            'When paid AI reports are introduced, we will send only the finished saju chart data (pillars, element counts, ten gods and so on) — never your name, email, raw birth date/time or birth city. The serialiser is buildSanitizedChartPayload in the code, and automated tests check that no raw details slip through.',
-            'The scope, retention period and processors will be described on this page before any payment is taken.',
+            'SajuMemo is a free service run on advertising and voluntary support from readers. Right now no ad script is loaded, so nothing is shared with ad providers.',
+            'When ads are switched on, an ad provider such as Google AdSense may use cookies or device identifiers to show ads based on your interests. The ad providers, their cookie use and how to opt out will be described on this page before ads go live.',
+            'Ad spaces carry an “Ad” label so they stay separate from the site’s readings.',
           ],
         },
         {
-          heading: '6. Retention and deletion',
+          heading: '6. When live AI readings arrive',
           paragraphs: [
-            'M1 retains no personal data. You can delete the language and theme settings stored on your device at any time with the “Delete data on this device” button in the footer; closing the tab clears your entries.',
+            'When live AI deep readings are introduced, we will send only the finished saju chart data (pillars, element counts, ten gods and so on) — never your name, email, raw birth date/time or birth city. The serialiser is buildSanitizedChartPayload in the code, and automated tests check that no raw details slip through.',
+            'The scope, retention period and processors will be described on this page first.',
           ],
         },
         {
-          heading: '7. International transfers',
-          paragraphs: ['There are no international transfers in M1. If AI reports are added in M2, the destination country, data and safeguards will be announced in advance.'],
+          heading: '7. Retention and deletion',
+          paragraphs: [
+            'No personal data is kept on a server right now. You can delete the language and theme settings stored on your device at any time with the “Delete data on this device” button in the footer; closing the tab clears your entries.',
+          ],
         },
         {
-          heading: '8. Your rights',
-          paragraphs: ['You may ask to access, correct or delete your information. In M1 the only stored information is your language and theme settings, so one button removes it all.'],
+          heading: '8. International transfers',
+          paragraphs: ['There are no international transfers right now. If ads are switched on or AI readings are added, the destination country, data and safeguards will be announced in advance.'],
         },
         {
-          heading: '9. Children’s privacy',
-          paragraphs: ['The Service collects no personal information and does not knowingly collect personal information from children under 14.'],
+          heading: '9. Your rights',
+          paragraphs: ['You may ask to access, correct or delete your information. The only information stored on your device right now is your language and theme settings, so one button removes it all.'],
         },
         {
-          heading: '10. Changes and contact',
+          heading: '10. Children’s privacy',
+          paragraphs: ['The Service does not collect personal information right now and does not knowingly collect personal information from children under 14.'],
+        },
+        {
+          heading: '11. Changes and contact',
           paragraphs: ['If this policy changes, the change and its date will be posted on this page.', CONTACT_EN],
         },
       ],
@@ -341,15 +362,16 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
       title: 'プライバシーポリシー',
       updated: LEGAL_UPDATED,
       intro:
-        'SajuMemoは、生年月日・時刻や出生地のように慎重に扱うべき情報をあつかうため、必要な最小限だけを扱うことを原則にしています。M1では、入力された情報がサーバーへ送られることはありません。',
+        'SajuMemoは、生年月日・時刻や出生地のように慎重に扱うべき情報をあつかうため、必要な最小限だけを扱うことを原則にしています。いまは広告スクリプトを読み込んでおらず、入力された情報がサーバーへ送られることもありません。',
       sections: [
         {
           heading: '1. ひと目で分かること',
           bullets: [
-            'M1は会員登録・ログイン・Cookie・広告・アクセス解析のいずれも使いません。',
+            '会員登録・ログインはありません。',
             '生年月日、新暦/旧暦の選択、出生地、出生時刻、性別、ニックネームはブラウザ内の計算にだけ使われ、サーバーへは送られません。',
             '入力内容はタブを再読み込みするか閉じると、すぐに消えます。',
             'エネルギーカードの画像に、生年月日の原文は含まれません。',
+            'いまは広告・アクセス解析のツールを使っていません。広告を入れるときは、広告事業者とCookieの利用について先にこのページでお知らせします。',
           ],
         },
         {
@@ -372,36 +394,44 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
         {
           heading: '4. サーバーへ送られる情報',
           paragraphs: [
-            'M1の期間中、サーバーへ送られる情報はありません。コンテンツセキュリティポリシー（CSP）のconnect-srcもnoneに設定してあり、ページが誤って外部へリクエストを送ることもできません。',
+            'いま公開している画面からサーバーへ送られる情報はありません。コンテンツセキュリティポリシー（CSP）のconnect-srcもnoneに設定してあり、ページが誤って外部へリクエストを送ることもできません。',
           ],
         },
         {
-          heading: '5. AIレポート導入時（M2予定）',
+          heading: '5. 広告を入れるとき',
           paragraphs: [
-            '今後、有料のAIレポートを導入するときは、名前・メールアドレス・生年月日時の原文・出生地を除き、計算済みの命式情報（干支、五行の数、通変星など）だけを整えて送信します。この直列化関数はコード上でbuildSanitizedChartPayloadとして明示してあり、原文が混ざらないことを自動テストで確認します。',
-            '送信範囲・保存期間・処理の委託先が決まりしだい、決済前にこのページでお知らせします。',
+            'SajuMemoは広告と利用者からの任意の応援で運営する無料サービスです。いまは広告スクリプトを読み込んでいないため、広告事業者へ渡る情報はありません。',
+            '広告を入れるときは、Google AdSenseなどの広告事業者がCookieや端末の識別子を使って、利用者の関心に合わせた広告を表示することがあります。広告事業者、Cookieの利用、拒否の方法は、広告を入れる前にこのページでお知らせします。',
+            '広告の場所には「広告」と表示して、サイトの読みものと区別します。',
           ],
         },
         {
-          heading: '6. 保存期間と削除',
+          heading: '6. リアルタイムのAI鑑定を導入するとき',
           paragraphs: [
-            'M1が保存する個人情報はありません。フッターの「この端末のデータを削除」ボタンから、端末に保存された言語・テーマ設定をいつでもすぐに削除できます。タブを閉じれば、入力情報も一緒に消えます。',
+            'リアルタイムのAI深掘り鑑定を導入するときは、名前・メールアドレス・生年月日時の原文・出生地を除き、計算済みの命式情報（干支、五行の数、通変星など）だけを整えて送信します。この直列化関数はコード上でbuildSanitizedChartPayloadとして明示してあり、原文が混ざらないことを自動テストで確認します。',
+            '送信範囲・保存期間・処理の委託先が決まりしだい、先にこのページでお知らせします。',
           ],
         },
         {
-          heading: '7. 国外への移転',
-          paragraphs: ['M1では国外への移転はありません。M2でAIレポートを導入する場合は、移転先の国、項目、時期、保護措置を事前にお知らせします。'],
+          heading: '7. 保存期間と削除',
+          paragraphs: [
+            'いまサーバーに保存している個人情報はありません。フッターの「この端末のデータを削除」ボタンから、端末に保存された言語・テーマ設定をいつでもすぐに削除できます。タブを閉じれば、入力情報も一緒に消えます。',
+          ],
         },
         {
-          heading: '8. 利用者の権利',
-          paragraphs: ['ご自身の情報について、閲覧・訂正・削除を求めることができます。M1で端末に保存されているのは言語・テーマ設定だけなので、ボタンひとつですべて削除できます。'],
+          heading: '8. 国外への移転',
+          paragraphs: ['いまは国外への移転はありません。広告を入れたりAI鑑定を導入したりする場合は、移転先の国、項目、時期、保護措置を事前にお知らせします。'],
         },
         {
-          heading: '9. 子どもの個人情報',
-          paragraphs: ['本サービスは個人情報を収集しておらず、14歳未満の子どもの個人情報を意図的に収集することはありません。'],
+          heading: '9. 利用者の権利',
+          paragraphs: ['ご自身の情報について、閲覧・訂正・削除を求めることができます。いま端末に保存されているのは言語・テーマ設定だけなので、ボタンひとつですべて削除できます。'],
         },
         {
-          heading: '10. ポリシーの変更とお問い合わせ',
+          heading: '10. 子どもの個人情報',
+          paragraphs: ['いまは個人情報を収集しておらず、14歳未満の子どもの個人情報を意図的に収集することはありません。'],
+        },
+        {
+          heading: '11. ポリシーの変更とお問い合わせ',
           paragraphs: ['このポリシーを変更するときは、変更内容と最新の日付をこのページに掲載します。', CONTACT_JA],
         },
       ],
@@ -413,17 +443,24 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
       title: '환불 정책',
       updated: LEGAL_UPDATED,
       intro:
-        '이 환불 정책은 유료 디지털 리포트(이하 “리포트”)에 적용됩니다. M1에서는 실제 결제가 이루어지지 않으며, 결제 기능이 열릴 때 이 정책이 그대로 적용됩니다.',
+        '이 환불 정책은 SajuMemo의 유료 기능(이하 “유료 기능”)에 적용됩니다. 지금 열려 있는 기능은 모두 무료이며 결제가 이루어지지 않습니다. 나중에 유료 기능을 도입할 때 이 정책을 바탕으로 환불 기준을 안내합니다.',
       sections: [
         {
-          heading: '1. 생성 시작 후 단순 변심 환불 불가',
+          heading: '1. 지금은 결제가 없어요',
           paragraphs: [
-            '리포트는 결제 후 생성이 시작되는 즉시 내용을 열람하고 내려받을 수 있는 디지털 콘텐츠입니다. 따라서 리포트 생성이 시작된 뒤에는 단순 변심에 의한 환불이 제공되지 않습니다.',
+            'SajuMemo는 광고와 후원으로 운영되며, 지금 열려 있는 기능은 모두 무료로 볼 수 있습니다. 결제 정보를 받지 않으므로 환불할 금액도 없습니다.',
+            '유료 기능이 열리면 가격·제공 내용·환불 조건을 결제 전에 다시 안내합니다.',
+          ],
+        },
+        {
+          heading: '2. 유료 기능이 열린 뒤의 기본 원칙',
+          paragraphs: [
+            '유료 기능은 결제 후 생성이 시작되는 즉시 내용을 열람할 수 있는 디지털 콘텐츠입니다. 생성이 시작된 뒤에는 단순 변심에 의한 환불이 제공되지 않습니다.',
             'SajuMemo는 결제 전에 이 내용을 체크박스로 확인받으며, 확인하지 않으면 결제를 진행할 수 없습니다.',
           ],
         },
         {
-          heading: '2. 전액 환불 사유',
+          heading: '3. 전액 환불 사유',
           bullets: [
             '결제 후 리포트가 생성되지 않았거나 오류로 내용이 누락된 경우',
             '같은 상품이 중복으로 결제된 경우',
@@ -432,26 +469,25 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
           paragraphs: ['위 경우에는 결제 금액 전액(100%)을 환불합니다. 환불은 결제 수단으로 영업일 기준 3~7일 안에 처리됩니다.'],
         },
         {
-          heading: '3. 환불 요청 방법',
+          heading: '4. 환불 요청 방법',
           paragraphs: [
             '결제 영수증에 표시된 문의처로 주문 번호와 결제 일시를 알려 주세요. 확인 후 환불 사유에 해당하는지 검토하고, 해당하면 즉시 처리합니다.',
           ],
         },
         {
-          heading: '4. 환불 대상이 아닌 경우',
+          heading: '5. 환불 대상이 아닌 경우',
           bullets: [
             '리포트의 해석이 기대와 다르거나 마음에 들지 않는다는 이유',
             '이미 생성된 리포트를 모두 열람하고 내려받은 뒤의 단순 변심',
-            '이용자가 입력한 생년월일시·출생지·시간 오류로 결과가 달라진 경우(단, 입력 화면에서 다시 계산하는 것은 무료입니다)',
+            '이용자가 입력한 생년월일시·출생지·시간 오류로 결과가 달라진 경우(입력 화면에서 다시 계산하는 것은 무료입니다)',
           ],
         },
         {
-          heading: '5. 미성년자 결제',
-          paragraphs: ['미성년자가 법정대리인의 동의 없이 결제한 경우, 법정대리인이 결제를 취소할 수 있습니다.'],
-        },
-        {
-          heading: '6. 계산 오류의 무료 재생성',
-          paragraphs: ['만세력 계산 기준의 오류가 확인되면 해당 리포트를 무료로 다시 생성합니다.'],
+          heading: '6. 미성년자 결제와 계산 오류',
+          paragraphs: [
+            '미성년자가 법정대리인의 동의 없이 결제한 경우, 법정대리인이 결제를 취소할 수 있습니다.',
+            '만세력 계산 기준의 오류가 확인되면 해당 리포트를 무료로 다시 생성합니다.',
+          ],
         },
         { heading: '7. 문의', paragraphs: [CONTACT_KO] },
       ],
@@ -460,43 +496,51 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
       title: 'Refund Policy',
       updated: LEGAL_UPDATED,
       intro:
-        'This policy applies to paid digital reports (the “Report”). No payment is taken during M1; when checkout opens, this policy applies as written.',
+        'This policy applies to paid features on SajuMemo (the “Paid Features”). Everything open right now is free and no payment is taken. When paid features are introduced, we will set out the refund terms on this page based on this policy.',
       sections: [
         {
-          heading: '1. No change-of-mind refunds once generation starts',
+          heading: '1. No payments right now',
           paragraphs: [
-            'A Report is digital content that becomes available to read and download as soon as generation begins. Once generation has started, refunds for a change of mind are therefore not available.',
+            'SajuMemo is run on ads and support, and everything open right now is free to read. We take no payment details, so there is nothing to refund.',
+            'When paid features open, the price, what is included and the refund conditions will be shown again before payment.',
+          ],
+        },
+        {
+          heading: '2. Once paid features open',
+          paragraphs: [
+            'A paid reading is digital content that becomes available to read as soon as generation begins. Once generation has started, refunds for a change of mind are not available.',
             'SajuMemo asks you to confirm this with a checkbox before payment, and payment cannot proceed unless it is checked.',
           ],
         },
         {
-          heading: '2. Full refunds',
+          heading: '3. Full refunds',
           bullets: [
-            'The Report was not generated after payment, or parts are missing because of an error',
+            'The reading was not generated after payment, or parts are missing because of an error',
             'The same product was charged twice',
             'A different product from the one ordered was delivered',
           ],
           paragraphs: ['In these cases the full amount (100%) is refunded to the original payment method, usually within 3–7 business days.'],
         },
         {
-          heading: '3. How to request a refund',
-          paragraphs: ['Send the order number and payment time to the contact address on your receipt. We will check the reason against this policy and process eligible refunds promptly.'],
+          heading: '4. How to request a refund',
+          paragraphs: [
+            'Send the order number and payment time to the contact address on your receipt. We will check the reason against this policy and process eligible refunds promptly.',
+          ],
         },
         {
-          heading: '4. Not eligible for a refund',
+          heading: '5. Not eligible for a refund',
           bullets: [
             'The reading did not match your expectations or preferences',
-            'A change of mind after the generated Report has been fully read and downloaded',
+            'A change of mind after the generated reading has been fully read and downloaded',
             'The result differed because of an incorrect birth date, time or place that you entered (recalculating with correct details is free)',
           ],
         },
         {
-          heading: '5. Minors',
-          paragraphs: ['If a minor paid without a legal guardian’s consent, the guardian may cancel the payment.'],
-        },
-        {
-          heading: '6. Free regeneration for calculation errors',
-          paragraphs: ['If an error in the manseryeok calculation basis is confirmed, we will regenerate that Report free of charge.'],
+          heading: '6. Minors and calculation errors',
+          paragraphs: [
+            'If a minor paid without a legal guardian’s consent, the guardian may cancel the payment.',
+            'If an error in the manseryeok calculation basis is confirmed, we will regenerate that reading free of charge.',
+          ],
         },
         { heading: '7. Contact', paragraphs: [CONTACT_EN] },
       ],
@@ -505,17 +549,24 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
       title: '返金ポリシー',
       updated: LEGAL_UPDATED,
       intro:
-        'この返金ポリシーは、有料のデジタルレポート（以下「レポート」）に適用されます。M1では実際の決済は行われず、決済機能を公開した時点からこのポリシーがそのまま適用されます。',
+        'この返金ポリシーは、SajuMemoの有料機能（以下「有料機能」）に適用されます。いま公開している機能はすべて無料で、決済は行われていません。将来有料機能を導入するときは、このポリシーをもとに返金の条件をお知らせします。',
       sections: [
         {
-          heading: '1. 作成開始後のお客様都合による返金はできません',
+          heading: '1. いまは決済がありません',
           paragraphs: [
-            'レポートは、決済後に作成が始まった時点で内容を閲覧・ダウンロードできるデジタルコンテンツです。そのため、作成が始まった後は、お客様のご都合による返金はお受けできません。',
+            'SajuMemoは広告と応援で運営しており、いま公開している機能はすべて無料でご覧いただけます。決済の情報を受け取っていないため、返金する金額もありません。',
+            '有料機能を公開するときは、料金・内容・返金条件を決済前にあらためてお知らせします。',
+          ],
+        },
+        {
+          heading: '2. 有料機能が始まった後の基本',
+          paragraphs: [
+            '有料の読みものは、決済後に作成が始まった時点で内容を閲覧できるデジタルコンテンツです。作成が始まった後は、お客様のご都合による返金はお受けできません。',
             'SajuMemoは決済前にこの点をチェックボックスで確認していただき、確認がない場合は決済を進められません。',
           ],
         },
         {
-          heading: '2. 全額返金の対象',
+          heading: '3. 全額返金の対象',
           bullets: [
             '決済後にレポートが作成されなかった、または不具合で内容が欠けていた場合',
             '同じ商品が重複して決済された場合',
@@ -524,11 +575,13 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
           paragraphs: ['これらの場合は、決済金額の全額（100%）を返金します。返金は元の支払い方法へ、営業日で3〜7日ほどで処理されます。'],
         },
         {
-          heading: '3. 返金のご依頼方法',
-          paragraphs: ['決済の領収書に記載の連絡先まで、注文番号と決済日時をお知らせください。内容を確認し、このポリシーの対象であればすぐに手続きします。'],
+          heading: '4. 返金のご依頼方法',
+          paragraphs: [
+            '決済の領収書に記載の連絡先まで、注文番号と決済日時をお知らせください。内容を確認し、このポリシーの対象であればすぐに手続きします。',
+          ],
         },
         {
-          heading: '4. 返金の対象外',
+          heading: '5. 返金の対象外',
           bullets: [
             'レポートの内容が期待と違った、気に入らなかったという理由',
             '作成されたレポートをすべて閲覧・ダウンロードした後のお客様都合による返金',
@@ -536,12 +589,11 @@ export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
           ],
         },
         {
-          heading: '5. 未成年者の決済',
-          paragraphs: ['未成年の方が法定代理人の同意なく決済した場合、法定代理人は決済を取り消すことができます。'],
-        },
-        {
-          heading: '6. 計算の誤りによる無料の再作成',
-          paragraphs: ['暦の計算基準に誤りが確認された場合は、そのレポートを無料で作り直します。'],
+          heading: '6. 未成年者の決済と計算の誤り',
+          paragraphs: [
+            '未成年の方が法定代理人の同意なく決済した場合、法定代理人は決済を取り消すことができます。',
+            '暦の計算基準に誤りが確認された場合は、そのレポートを無料で作り直します。',
+          ],
         },
         { heading: '7. お問い合わせ', paragraphs: [CONTACT_JA] },
       ],

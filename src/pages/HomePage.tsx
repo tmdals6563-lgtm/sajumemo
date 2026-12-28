@@ -119,6 +119,9 @@ export function HomePage() {
               </li>
             ))}
           </ol>
+          <p className="home-free-note" data-testid="home-free-note">
+            {t.homeFreeNote}
+          </p>
         </div>
       </section>
     </main>

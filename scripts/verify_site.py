@@ -79,6 +79,31 @@ def overflow(page):
     return d['sw'] <= d['iw'] + 1, d
 
 
+def hanok_stats(page):
+    return page.evaluate(
+        """() => {
+          const rect = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return {x: r.x, y: r.y, right: r.right, bottom: r.bottom, width: r.width, height: r.height}; };
+          const header = rect('.site-header');
+          const eave = rect('.hanok-eave');
+          const main = rect('.hanok-lantern-main');
+          const small = rect('.hanok-lantern-small');
+          const eyebrow = rect('.hero-eyebrow-row');
+          const title = rect('.hero-title');
+          const plate = rect('.book-plate');
+          const vw = window.innerWidth;
+          const okRects = header && eave && main && small && eyebrow && title && plate;
+          const inside = okRects && [main, small].every(r => r.x >= -0.5 && r.right <= vw + 0.5 && r.y >= header.bottom - 1);
+          const apart = (a, b) => a.right <= b.x + 0.5 || a.x >= b.right - 0.5 || a.bottom <= b.y + 0.5 || a.y >= b.bottom - 0.5;
+          const clear = okRects && main.bottom <= eyebrow.y + 0.5 && small.bottom <= eyebrow.y + 0.5
+            && main.bottom <= title.y + 0.5 && small.bottom <= title.y + 0.5
+            && apart(main, plate) && apart(small, plate) && apart(main, eyebrow) && apart(small, eyebrow) && apart(main, title) && apart(small, title);
+          const svgs = document.querySelectorAll('.hanok-eave svg.hanok-lantern').length;
+          const anim = getComputedStyle(document.querySelector('.hanok-lantern-main')).animationName;
+          return {svgs, inside, clear, anim, main, small, eyebrow};
+        }"""
+    )
+
+
 def select_birth(page, year, month, day):
     page.select_option('[data-testid="birth-year"]', str(year))
     page.select_option('[data-testid="birth-month"]', str(month))
@@ -178,6 +203,15 @@ def main():
         ok, d = overflow(page)
         check('A04 home no horizontal overflow (390)', ok, d)
         check('A05 hero title ko', '당신의 사주를' in page.inner_text('.hero-title'))
+        hk = hanok_stats(page)
+        check('A05b hanok eave + two hanging lanterns sit clear of hero copy (390)',
+              hk['svgs'] == 2 and hk['inside'] and hk['clear'] and hk['anim'] == 'hanok-sway', hk)
+        page.emulate_media(reduced_motion='reduce')
+        page.wait_for_timeout(80)
+        hk_rm = hanok_stats(page)
+        check('A05c lantern sway stops under prefers-reduced-motion', hk_rm['anim'] == 'none', hk_rm)
+        page.emulate_media(reduced_motion='no-preference')
+        page.wait_for_timeout(60)
         page.screenshot(path=os.path.join(shots, 'ko-home-top.png'))
         page.screenshot(path=os.path.join(shots, 'ko-home-full.png'), full_page=True)
 
@@ -454,6 +488,9 @@ def main():
         page3.wait_for_timeout(250)
         ok, d = overflow(page3)
         check('C01 desktop home no overflow', ok, d)
+        hk3 = hanok_stats(page3)
+        check('C01b hanok lanterns clear of hero copy at desktop 1280',
+              hk3['svgs'] == 2 and hk3['inside'] and hk3['clear'], hk3)
         page3.screenshot(path=os.path.join(shots, 'desktop-home-1280.png'))
         fill_and_submit(page3, nickname='', year=1995, month=3, day=15, hour=8, minute=0, gender='female')
         page3.wait_for_selector('[data-testid="result-page"]')
@@ -612,6 +649,9 @@ def main():
         page4.wait_for_timeout(200)
         ok, d = overflow(page4)
         check('D37 JA home no overflow (360)', ok, d)
+        hk4 = hanok_stats(page4)
+        check('D37b hanok lanterns clear of hero copy at 360',
+              hk4['svgs'] == 2 and hk4['inside'] and hk4['clear'], hk4)
         hs360 = header_toggle_stats(page4)
         check('D38 JA toggle fits one row at 360 (no wrap/clip/overlap)', hs360['count'] == 3 and hs360['within'] and hs360['oneRow'] and hs360['noOverlap'] and hs360['headerH'] <= 68, hs360)
         page4.screenshot(path=os.path.join(shots, 'ja-home-360.png'))

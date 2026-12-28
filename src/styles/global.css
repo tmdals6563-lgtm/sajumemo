@@ -59,6 +59,28 @@
   --hero-halo: #c9a14e;
   --hero-mist: #f2ebdb;
 
+  /* 히어로 처마·한옥 등 (라이트: 한지빛 속살 + 인주 포인트) */
+  --eave-line: rgba(31, 29, 26, 0.3);
+  --eave-line-soft: rgba(31, 29, 26, 0.16);
+  --eave-raft: rgba(31, 29, 26, 0.22);
+  --ln-cord: #6a5134;
+  --ln-cord-knot: #9d3c2c;
+  --ln-frame: #5d4022;
+  --ln-lattice: rgba(93, 64, 34, 0.72);
+  --ln-cap-hi: rgba(240, 214, 160, 0.42);
+  --ln-finial: #9d3c2c;
+  --ln-collar: #9d3c2c;
+  --ln-collar-edge: rgba(126, 46, 32, 0.8);
+  --ln-indigo: #35566f;
+  --ln-rim-edge: rgba(42, 28, 15, 0.85);
+  --ln-bead: #b08a45;
+  --ln-tassel: #9d3c2c;
+  --ln-paper-1: #fdf6e4;
+  --ln-paper-2: #f4e2b6;
+  --ln-paper-3: #e3c684;
+  --ln-wood-1: #6c4f2e;
+  --ln-wood-2: #3d2a17;
+
   --shadow: 0 1px 0 rgba(31, 29, 26, 0.04), 0 16px 36px -24px rgba(31, 29, 26, 0.28);
   --radius: 3px;
   --radius-sm: 2px;
@@ -137,6 +159,28 @@ html[lang='ja'] {
   --hero-ink-wash: #dfe6f0;
   --hero-halo: #c9a86a;
   --hero-mist: #14171a;
+
+  /* 히어로 처마·한옥 등 (다크: 따뜻한 호박빛 발광) */
+  --eave-line: rgba(214, 196, 154, 0.46);
+  --eave-line-soft: rgba(214, 196, 154, 0.24);
+  --eave-raft: rgba(214, 196, 154, 0.28);
+  --ln-cord: #b89a63;
+  --ln-cord-knot: #d9785e;
+  --ln-frame: #3c2612;
+  --ln-lattice: rgba(58, 36, 14, 0.72);
+  --ln-cap-hi: rgba(235, 202, 134, 0.7);
+  --ln-finial: #e0b86a;
+  --ln-collar: #c45a3e;
+  --ln-collar-edge: rgba(255, 176, 130, 0.35);
+  --ln-indigo: #4f7492;
+  --ln-rim-edge: rgba(227, 194, 122, 0.55);
+  --ln-bead: #f0ca7c;
+  --ln-tassel: #d9785e;
+  --ln-paper-1: #fff6d4;
+  --ln-paper-2: #f4c05b;
+  --ln-paper-3: #bd7c22;
+  --ln-wood-1: #7a5b33;
+  --ln-wood-2: #2b1c0f;
 
   --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 22px 44px -26px rgba(0, 0, 0, 0.85);
   --wash-1: rgba(201, 168, 106, 0.1);
@@ -510,7 +554,12 @@ canvas {
 /* ---------- Hero ---------- */
 
 .hero {
-  padding-block: clamp(34px, 6.5vw, 80px) clamp(38px, 5.5vw, 68px);
+  position: relative;
+  padding-block: max(clamp(34px, 6.5vw, 80px), 86px) clamp(38px, 5.5vw, 68px);
+}
+.hero > .shell {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-grid {
@@ -3050,6 +3099,241 @@ html[lang='ja'] .hero-title {
   opacity: 0.26;
 }
 
+/* ---------- Hero hanok eave + hanging lanterns ---------- */
+
+.hanok-eave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 108px;
+  z-index: 0;
+  pointer-events: none;
+}
+.hanok-eave-roof {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 38px;
+  overflow: visible;
+}
+.he-stop-wash-1 {
+  stop-color: #2a251f;
+  stop-opacity: 0.075;
+}
+.he-stop-wash-2 {
+  stop-color: #2a251f;
+  stop-opacity: 0;
+}
+[data-theme='dark'] .he-stop-wash-1 {
+  stop-color: #c9a86a;
+  stop-opacity: 0.075;
+}
+[data-theme='dark'] .he-stop-wash-2 {
+  stop-color: #c9a86a;
+  stop-opacity: 0;
+}
+.he-line {
+  fill: none;
+  stroke: var(--eave-line);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.he-line-main {
+  stroke-width: 1.25;
+}
+.he-line-low {
+  stroke: var(--eave-line-soft);
+  stroke-width: 0.8;
+}
+.he-rafters {
+  fill: none;
+  stroke: var(--eave-raft);
+  stroke-width: 1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.hanok-eave-inner {
+  padding-top: 8px;
+}
+.hanok-lanterns {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: max-content;
+  padding-left: 4px;
+}
+.hanok-lanterns::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -28px;
+  top: -6px;
+  width: 186px;
+  height: 116px;
+  background: radial-gradient(ellipse at 38% 44%, rgba(255, 198, 96, 0.24), rgba(255, 168, 58, 0.09) 48%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-theme='dark'] .hanok-lanterns::before {
+  opacity: 1;
+}
+.hanok-lantern {
+  flex: none;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 3px 4px rgba(31, 29, 26, 0.1));
+  animation: hanok-sway 7.8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.hanok-lantern-main {
+  width: 40px;
+  --sway: 1.05deg;
+}
+.hanok-lantern-small {
+  width: 26px;
+  margin-top: 4px;
+  --sway: 1.2deg;
+  animation-duration: 8.6s;
+  animation-delay: -2.8s;
+}
+[data-theme='dark'] .hanok-lantern {
+  filter: drop-shadow(0 0 7px rgba(255, 192, 86, 0.34)) drop-shadow(0 0 18px rgba(255, 158, 52, 0.18));
+}
+@keyframes hanok-sway {
+  from {
+    transform: rotate(calc(var(--sway, 1deg) * -1));
+  }
+  to {
+    transform: rotate(var(--sway, 1deg));
+  }
+}
+@media (min-width: 961px) {
+  .hanok-lantern-main {
+    width: 46px;
+  }
+  .hanok-lantern-small {
+    width: 29px;
+  }
+}
+@media (max-width: 960px) {
+  .hero {
+    padding-top: 100px;
+  }
+  .hanok-eave {
+    height: 100px;
+  }
+  .hanok-eave-roof {
+    height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hanok-lantern {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Lantern SVG palette (light: hanji + cinnabar · dark: amber glow) */
+.ln-cord {
+  fill: none;
+  stroke: var(--ln-cord);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.ln-cord-knot {
+  fill: var(--ln-cord-knot);
+}
+.ln-finial-stem {
+  fill: none;
+  stroke: var(--ln-cord);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+.ln-finial {
+  fill: var(--ln-finial);
+}
+.ln-cap {
+  stroke: var(--ln-rim-edge);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.ln-cap-hi {
+  fill: none;
+  stroke: var(--ln-cap-hi);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.ln-body {
+  stroke: none;
+}
+.ln-body-frame {
+  fill: none;
+  stroke: var(--ln-frame);
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+}
+.ln-lattice {
+  fill: none;
+  stroke: var(--ln-lattice);
+  stroke-width: 0.85;
+}
+.ln-ribs {
+  fill: none;
+  stroke: var(--ln-lattice);
+  stroke-width: 0.7;
+  opacity: 0.75;
+}
+.ln-hoop {
+  fill: none;
+  stroke: var(--ln-collar);
+  stroke-width: 0.7;
+  opacity: 0.6;
+}
+.ln-collar {
+  fill: var(--ln-collar);
+  stroke: var(--ln-collar-edge);
+  stroke-width: 0.5;
+}
+.ln-rim {
+  stroke: var(--ln-rim-edge);
+  stroke-width: 0.8;
+}
+.ln-silk {
+  fill: var(--ln-indigo);
+}
+.ln-bead {
+  fill: var(--ln-bead);
+  stroke: var(--ln-frame);
+  stroke-width: 0.45;
+}
+.ln-tassel {
+  fill: none;
+  stroke: var(--ln-tassel);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+}
+.ln-stop-paper-1 {
+  stop-color: var(--ln-paper-1);
+}
+.ln-stop-paper-2 {
+  stop-color: var(--ln-paper-2);
+}
+.ln-stop-paper-3 {
+  stop-color: var(--ln-paper-3);
+}
+.ln-stop-wood-1 {
+  stop-color: var(--ln-wood-1);
+}
+.ln-stop-wood-2 {
+  stop-color: var(--ln-wood-2);
+}
+
 .hero-copy > :not(.hero-ink):not(.book-plate) {
   position: relative;
   z-index: 1;
@@ -3439,6 +3723,7 @@ html[lang='ja'] .hero-title {
   .affiliate-slot,
   .followup-badge,
   .dancheong,
+  .hanok-eave,
   .hero-ink,
   .book-plate,
   .lattice-band,

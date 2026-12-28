@@ -1,6 +1,6 @@
 import { BirthForm } from '../components/BirthForm';
 import { SealStamp } from '../components/BrandMark';
-import { BookPlate, HeroInk } from '../components/KoreanDecor';
+import { BookPlate, HanokEave, HeroInk } from '../components/KoreanDecor';
 import { ObanggiIcon, RiceIcon, YutIcon } from '../components/OracleIcons';
 import { ORACLE_UI } from '../oracle/oracleCopy';
 import { useApp } from '../state/AppContext';
@@ -20,6 +20,7 @@ export function HomePage() {
   return (
     <main id="main" data-testid="home-page">
       <section className="hero">
+        <HanokEave />
         <div className="shell hero-grid">
           <div className="hero-copy">
             <HeroInk />

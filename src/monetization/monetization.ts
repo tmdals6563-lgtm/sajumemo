@@ -25,6 +25,15 @@ export interface AffiliateConfig {
   partner: AffiliatePartner;
 }
 
+/**
+ * Default Coupang Partners link (public, not a secret — baked into the public page).
+ * A build-time `VITE_AFFILIATE_URL` / `VITE_AFFILIATE_PARTNER` overrides it, and
+ * `VITE_AFFILIATE_URL=off` turns the affiliate slot back into a hidden marker.
+ */
+export const DEFAULT_AFFILIATE_URL = 'https://link.coupang.com/a/jtAaBxA6yi';
+export const DEFAULT_AFFILIATE_PARTNER: AffiliatePartner = 'coupang';
+
+const AFFILIATE_OFF_RE = /^(off|none|disabled)$/i;
 const HANDLE_RE = /^[A-Za-z0-9_-]{2,40}$/;
 
 function isHttpsUrl(raw: string): boolean {
@@ -50,10 +59,14 @@ export function resolveDonateConfig(env: Record<string, string | undefined>): Do
 export function resolveAffiliateConfig(env: Record<string, string | undefined>): AffiliateConfig {
   const rawUrl = (env.VITE_AFFILIATE_URL ?? '').trim();
   const rawPartner = (env.VITE_AFFILIATE_PARTNER ?? '').trim().toLowerCase();
+  if (AFFILIATE_OFF_RE.test(rawUrl)) return { enabled: false, url: '', partner: 'custom' };
+  if (!rawUrl) {
+    return { enabled: true, url: DEFAULT_AFFILIATE_URL, partner: DEFAULT_AFFILIATE_PARTNER };
+  }
   const partner: AffiliatePartner = (AFFILIATE_PARTNERS as readonly string[]).includes(rawPartner)
     ? (rawPartner as AffiliatePartner)
     : 'custom';
-  if (!rawUrl || !isHttpsUrl(rawUrl)) return { enabled: false, url: '', partner };
+  if (!isHttpsUrl(rawUrl)) return { enabled: false, url: '', partner };
   return { enabled: true, url: rawUrl, partner };
 }
 

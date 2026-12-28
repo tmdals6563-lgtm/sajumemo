@@ -186,7 +186,7 @@ YUT_SHOT = os.path.join(DOWNLOAD_DIR, '_sajumemo_oracle_yut_20261227.png')
 
 
 def check_oracle_monetization(page, prefix, lang, result_testid):
-    """Support card, hidden ad marker and hidden affiliate marker under an oracle result."""
+    """Support card, hidden ad marker and the configured affiliate card under an oracle result."""
     coffee = {'ko': '커피', 'en': 'coffee', 'ja': 'コーヒー'}.get(lang, '커피')
     soon = {'ko': '준비 중', 'en': 'not open yet', 'ja': '準備中'}.get(lang, '준비 중')
     support = page.inner_text('[data-testid="support-card"]')
@@ -204,10 +204,22 @@ def check_oracle_monetization(page, prefix, lang, result_testid):
           ad.count() == 1 and ad.get_attribute('data-ad-slot') == 'oracle' and ad.get_attribute('data-ad-provider') == 'none' and not ad.is_visible() and order == 'ad-slot-oracle',
           f'count={ad.count()} next={order}')
     aff = page.locator('[data-testid="affiliate-slot-oracle"]')
-    check(f'{prefix}C oracle affiliate slot marker present in DOM, hidden while unconfigured',
-          aff.count() == 1 and aff.get_attribute('data-affiliate-slot') == 'oracle' and aff.get_attribute('data-affiliate-provider') == 'none' and not aff.is_visible())
+    aff_link = page.locator('[data-testid="affiliate-slot-oracle"] [data-testid="affiliate-link"]')
+    aff_disc = page.locator('[data-testid="affiliate-slot-oracle"] [data-testid="affiliate-disclosure"]')
+    expected_disc = {
+        'ko': '이 포스팅/링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',
+        'en': 'This post/link is part of Coupang Partners activity',
+        'ja': 'この投稿／リンクはCoupang Partners（クーパンパートナーズ）活動の一環であり',
+    }.get(lang, '쿠팡 파트너스')
+    aff_disc_text = aff_disc.inner_text() if aff_disc.count() else ''
+    check(f'{prefix}C oracle affiliate card visible with Coupang link, target/rel and {lang} disclosure',
+          aff.count() == 1 and aff.get_attribute('data-affiliate-slot') == 'oracle' and aff.get_attribute('data-affiliate-provider') == 'coupang' and aff.is_visible()
+          and aff_link.count() == 1 and aff_link.is_visible() and aff_link.get_attribute('href') == 'https://link.coupang.com/a/jtAaBxA6yi'
+          and aff_link.get_attribute('target') == '_blank' and (aff_link.get_attribute('rel') or '').split() == ['noopener', 'noreferrer', 'sponsored']
+          and aff_disc.count() == 1 and aff_disc.is_visible() and expected_disc in aff_disc_text,
+          aff_disc_text.replace('\n', ' ')[:200])
     ok, d = overflow(page)
-    check(f'{prefix}D oracle result with support/ad slots no horizontal overflow', ok, d)
+    check(f'{prefix}D oracle result with support/ad/affiliate slots no horizontal overflow', ok, d)
 
 
 def run_obanggi_flow(page, tag_prefix, lang, expected_names, shot=None, name_map=None):

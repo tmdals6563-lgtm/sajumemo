@@ -181,7 +181,9 @@ const ko = {
   affiliateBody: '오방색 소품이나 전통 굿즈를 함께 보고 싶다면 아래 링크에서 확인해 보세요.',
   affiliateCta: '제휴 상품 보러 가기',
   affiliateDisclosure:
-    '이 영역은 제휴(파트너스) 활동의 일환으로, 링크를 통해 구매하시면 SajuMemo가 일정액의 수수료를 받을 수 있습니다. 구매 가격은 달라지지 않아요.',
+    '이 영역은 제휴(파트너스) 활동의 일환으로, 링크를 통해 구매하시면 SajuMemo가 일정액의 수수료를 제공받습니다. 구매 가격은 달라지지 않아요.',
+  affiliateDisclosureCoupang:
+    '이 포스팅/링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 구매 가격은 달라지지 않아요.',
 
   reportEyebrow: 'AI 리포트',
   reportSampleBadge: '샘플 미리보기 · Sample',
@@ -452,7 +454,9 @@ const en: UiCopy = {
   affiliateBody: 'If you would like to browse obang-coloured trinkets and traditional Korean goods, take a look at the link below.',
   affiliateCta: 'Browse partner items',
   affiliateDisclosure:
-    'This area is part of an affiliate programme: if you buy through these links, SajuMemo may receive a small commission at no extra cost to you.',
+    'This area is part of an affiliate programme: if you buy through these links, SajuMemo receives a certain commission at no extra cost to you.',
+  affiliateDisclosureCoupang:
+    'This post/link is part of Coupang Partners activity, and SajuMemo receives a certain commission from it at no extra cost to you.',
 
   reportEyebrow: 'AI report',
   reportSampleBadge: 'Sample preview',
@@ -723,6 +727,8 @@ const ja: UiCopy = {
   affiliateCta: '提携商品を見る',
   affiliateDisclosure:
     'このエリアはアフィリエイト活動の一環です。リンク経由で購入されると、SajuMemoが一定の手数料を受け取ることがあります。購入価格は変わりません。',
+  affiliateDisclosureCoupang:
+    'この投稿／リンクはCoupang Partners（クーパンパートナーズ）活動の一環であり、これに伴い一定の手数料を受け取ります。購入価格は変わりません。',
 
   reportEyebrow: 'AIレポート',
   reportSampleBadge: 'サンプルプレビュー · Sample',

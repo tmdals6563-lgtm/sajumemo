@@ -281,8 +281,10 @@ def main():
         deep_text = page.inner_text('[data-testid="deep-preview"]')
         check('A25 deep preview honestly marks the live AI reading as coming soon',
               '준비 중' in page.inner_text('main.result-main') and '예시' in deep_text and '샘플 리포트 보기' in deep_text, deep_text.replace('\n', ' ')[:140])
-        check('A26 no paid price or checkout wording on result page',
-              all(bad not in result_text for bad in ['5,900', '9,900', '7,900', '12,900', '$4.99', '$9.99', '$7.99', '$12.99', '₩', '유료', '결제', '구매', 'Checkout', 'Buy'])
+        aff_text_for_a26 = page.locator('[data-testid="affiliate-slot-result"]').inner_text() if page.locator('[data-testid="affiliate-slot-result"]').count() else ''
+        result_text_no_aff = result_text.replace(aff_text_for_a26, '') if aff_text_for_a26 else result_text
+        check('A26 no paid price or checkout wording on result page (affiliate disclosure excluded)',
+              all(bad not in result_text_no_aff for bad in ['5,900', '9,900', '7,900', '12,900', '$4.99', '$9.99', '$7.99', '$12.99', '₩', '유료', '결제', '구매', 'Checkout', 'Buy'])
               and page.locator('[data-testid="checkout-modal"]').count() == 0 and page.locator('[data-testid^="buy-"]').count() == 0, '')
         free_note = page.inner_text('[data-testid="free-ad-note"]')
         check('A27 free + ads note explains ads, support and staying free',
@@ -295,11 +297,28 @@ def main():
         check('A29 support card has Buy Me a Coffee button, off until a support id is configured',
               '커피 한 잔' in support_text and support_btn.count() == 1 and support_btn.is_disabled() and support_btn.get_attribute('href') is None and '준비 중' in support_text,
               support_text.replace('\n', ' ')[:140])
-        aff_marker = page.locator('[data-testid="affiliate-slot-result"]')
-        check('A29b affiliate slot marker present in DOM, hidden while unconfigured',
-              aff_marker.count() == 1 and aff_marker.get_attribute('data-affiliate-slot') == 'result' and aff_marker.get_attribute('data-affiliate-provider') == 'none' and not aff_marker.is_visible())
+        aff = page.locator('[data-testid="affiliate-slot-result"]')
+        aff_link = page.locator('[data-testid="affiliate-slot-result"] [data-testid="affiliate-link"]')
+        aff_disc = page.locator('[data-testid="affiliate-slot-result"] [data-testid="affiliate-disclosure"]')
+        aff_text = aff.inner_text() if aff.count() else ''
+        aff_style = aff_disc.evaluate("el => { const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return {display: s.display, visibility: s.visibility, opacity: parseFloat(s.opacity), fontSize: parseFloat(s.fontSize), w: r.width, h: r.height, color: s.color, bg: s.backgroundColor}; }") if aff_disc.count() else {}
+        check('A29b affiliate card visible with Coupang Partners link, target/rel and KO disclosure',
+              aff.count() == 1 and aff.get_attribute('data-affiliate-slot') == 'result' and aff.get_attribute('data-affiliate-provider') == 'coupang' and aff.is_visible()
+              and aff_link.count() == 1 and aff_link.is_visible() and aff_link.get_attribute('href') == 'https://link.coupang.com/a/jtAaBxA6yi'
+              and aff_link.get_attribute('target') == '_blank' and (aff_link.get_attribute('rel') or '').split() == ['noopener', 'noreferrer', 'sponsored']
+              and aff_disc.count() == 1 and aff_disc.is_visible()
+              and aff_style.get('display') != 'none' and aff_style.get('visibility') == 'visible' and aff_style.get('opacity', 0) > 0.99
+              and aff_style.get('fontSize', 0) >= 12 and aff_style.get('w', 0) > 100 and aff_style.get('h', 0) > 20
+              and '이 포스팅/링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.' in aff_disc.inner_text(),
+              f'{aff_text.replace(chr(10), " ")[:200]} / {aff_style}')
         ok, d = overflow(page)
-        check('A29c no overflow with free/ads/support sections (390)', ok, d)
+        check('A29c no overflow with free/ads/support/affiliate sections (390)', ok, d)
+        aff_disc.scroll_into_view_if_needed()
+        page.wait_for_timeout(200)
+        page.locator('[data-testid="affiliate-slot-result"]').screenshot(path=os.path.join(shots, 'ko-affiliate.png'))
+        page.evaluate("() => { const el = document.querySelector('[data-testid=\"affiliate-slot-result\"]'); if (el) el.scrollIntoView({block: 'center'}); }")
+        page.wait_for_timeout(200)
+        page.screenshot(path=os.path.join(DOWNLOAD_DIR, '_sajumemo_coupang_affiliate_20261228.png'))
         page.locator('[data-testid="readings-section"]').screenshot(path=os.path.join(shots, 'ko-readings.png'))
         page.locator('[data-testid="support-card"]').screenshot(path=os.path.join(shots, 'ko-support.png'))
         page.locator('[data-testid="deep-preview"]').screenshot(path=os.path.join(shots, 'ko-deep-preview.png'))
@@ -454,6 +473,18 @@ def main():
         check('B10b EN result has free + ads note, support card and no prices',
               'supported by ads' in en_readings_l and 'buy me a coffee' in en_support_l
               and all(bad not in en_result_text for bad in ['$4.99', '$9.99', '$7.99', '$12.99', '9,900', 'Paid readings', 'Checkout']))
+        en_aff = page2.locator('[data-testid="affiliate-slot-result"]')
+        en_aff_link = page2.locator('[data-testid="affiliate-slot-result"] [data-testid="affiliate-link"]')
+        en_aff_disc = page2.locator('[data-testid="affiliate-slot-result"] [data-testid="affiliate-disclosure"]')
+        en_aff_disc_text = en_aff_disc.inner_text() if en_aff_disc.count() else ''
+        check('B10c EN affiliate card visible with Coupang Partners link and English disclosure',
+              en_aff.count() == 1 and en_aff.is_visible() and en_aff.get_attribute('data-affiliate-provider') == 'coupang'
+              and en_aff_link.count() == 1 and en_aff_link.get_attribute('href') == 'https://link.coupang.com/a/jtAaBxA6yi'
+              and en_aff_link.get_attribute('target') == '_blank' and (en_aff_link.get_attribute('rel') or '').split() == ['noopener', 'noreferrer', 'sponsored']
+              and en_aff_disc.count() == 1 and en_aff_disc.is_visible()
+              and 'This post/link is part of Coupang Partners activity' in en_aff_disc_text,
+              en_aff_disc_text.replace('\n', ' ')[:200])
+        page2.locator('[data-testid="affiliate-slot-result"]').screenshot(path=os.path.join(shots, 'en-affiliate.png'))
         page2.locator('[data-testid="energy-card"]').screenshot(path=os.path.join(shots, 'en-card.png'))
         page2.click('[data-testid="theme-toggle"]')
         page2.wait_for_timeout(200)
@@ -604,6 +635,18 @@ def main():
               ja_ad.count() == 1 and ja_ad.get_attribute('data-ad-provider') == 'none' and not ja_ad.is_visible() and not HANGUL.search(ja_result_text), HANGUL.findall(ja_result_text)[:5])
         ok, d = overflow(page4)
         check('D28 JA no overflow with free/ads/support sections (390)', ok, d)
+        ja_aff = page4.locator('[data-testid="affiliate-slot-result"]')
+        ja_aff_link = page4.locator('[data-testid="affiliate-slot-result"] [data-testid="affiliate-link"]')
+        ja_aff_disc = page4.locator('[data-testid="affiliate-slot-result"] [data-testid="affiliate-disclosure"]')
+        ja_aff_disc_text = ja_aff_disc.inner_text() if ja_aff_disc.count() else ''
+        check('D28b JA affiliate card visible with Coupang Partners link and Japanese disclosure',
+              ja_aff.count() == 1 and ja_aff.is_visible() and ja_aff.get_attribute('data-affiliate-provider') == 'coupang'
+              and ja_aff_link.count() == 1 and ja_aff_link.get_attribute('href') == 'https://link.coupang.com/a/jtAaBxA6yi'
+              and ja_aff_link.get_attribute('target') == '_blank' and (ja_aff_link.get_attribute('rel') or '').split() == ['noopener', 'noreferrer', 'sponsored']
+              and ja_aff_disc.count() == 1 and ja_aff_disc.is_visible()
+              and 'この投稿／リンクはCoupang Partners（クーパンパートナーズ）活動の一環であり' in ja_aff_disc_text and not HANGUL.search(ja_aff_disc_text),
+              ja_aff_disc_text.replace('\n', ' ')[:200])
+        page4.locator('[data-testid="affiliate-slot-result"]').screenshot(path=os.path.join(shots, 'ja-affiliate.png'))
         page4.locator('[data-testid="readings-section"]').screenshot(path=os.path.join(shots, 'ja-readings.png'))
         page4.locator('[data-testid="support-card"]').screenshot(path=os.path.join(shots, 'ja-support.png'))
 

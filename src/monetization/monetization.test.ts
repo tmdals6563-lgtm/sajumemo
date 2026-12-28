@@ -16,6 +16,8 @@ import { buildSampleReport, defaultSamplePayload, partnerSamplePayload } from '.
 import { PRODUCT_IDS } from '../report/schema';
 import {
   AFFILIATE_PLACEMENTS,
+  DEFAULT_AFFILIATE_PARTNER,
+  DEFAULT_AFFILIATE_URL,
   resolveAffiliateConfig,
   resolveDonateConfig,
 } from './monetization';
@@ -134,8 +136,34 @@ describe('support (Buy Me a Coffee / Ko-fi) config', () => {
 });
 
 describe('affiliate slot config', () => {
-  it('is off without a valid https URL', () => {
-    expect(resolveAffiliateConfig({})).toEqual({ enabled: false, url: '', partner: 'custom' });
+  it('defaults to the public Coupang Partners link when no env is set', () => {
+    expect(DEFAULT_AFFILIATE_URL).toBe('https://link.coupang.com/a/jtAaBxA6yi');
+    expect(DEFAULT_AFFILIATE_PARTNER).toBe('coupang');
+    expect(resolveAffiliateConfig({})).toEqual({
+      enabled: true,
+      url: 'https://link.coupang.com/a/jtAaBxA6yi',
+      partner: 'coupang',
+    });
+    expect(resolveAffiliateConfig({ VITE_AFFILIATE_URL: '  ', VITE_AFFILIATE_PARTNER: '' })).toEqual({
+      enabled: true,
+      url: 'https://link.coupang.com/a/jtAaBxA6yi',
+      partner: 'coupang',
+    });
+  });
+
+  it('lets env override the default link, and accepts off/none to turn the slot off', () => {
+    expect(
+      resolveAffiliateConfig({ VITE_AFFILIATE_URL: 'https://shop.example/item', VITE_AFFILIATE_PARTNER: 'aliexpress' }),
+    ).toEqual({ enabled: true, url: 'https://shop.example/item', partner: 'aliexpress' });
+    expect(
+      resolveAffiliateConfig({ VITE_AFFILIATE_URL: 'https://shop.example/item', VITE_AFFILIATE_PARTNER: 'unknown' }).partner,
+    ).toBe('custom');
+    for (const off of ['off', 'none', 'disabled', ' OFF ']) {
+      expect(resolveAffiliateConfig({ VITE_AFFILIATE_URL: off }).enabled, off).toBe(false);
+    }
+  });
+
+  it('fails closed on a malformed env URL', () => {
     expect(resolveAffiliateConfig({ VITE_AFFILIATE_URL: 'http://link.coupang.com/a/abc' }).enabled).toBe(false);
     expect(resolveAffiliateConfig({ VITE_AFFILIATE_URL: 'javascript:alert(1)' }).enabled).toBe(false);
   });
@@ -147,9 +175,6 @@ describe('affiliate slot config', () => {
     expect(
       resolveAffiliateConfig({ VITE_AFFILIATE_URL: 'https://s.click.aliexpress.com/e/example', VITE_AFFILIATE_PARTNER: 'aliexpress' }),
     ).toEqual({ enabled: true, url: 'https://s.click.aliexpress.com/e/example', partner: 'aliexpress' });
-    expect(
-      resolveAffiliateConfig({ VITE_AFFILIATE_URL: 'https://shop.example/item', VITE_AFFILIATE_PARTNER: 'unknown' }).partner,
-    ).toBe('custom');
     expect(AFFILIATE_PLACEMENTS).toEqual(['result', 'oracle']);
   });
 });
@@ -230,12 +255,20 @@ describe('free + ads / support copy — no leftover paid checkout wording', () =
         t.affiliateBody,
         t.affiliateCta,
         t.affiliateDisclosure,
+        t.affiliateDisclosureCoupang,
       ]) {
         expect(value.trim().length, lang).toBeGreaterThan(0);
       }
       expect(t.supportCoffee).toMatch(/커피|coffee|コーヒー/i);
       expect(t.affiliateDisclosure).toMatch(/제휴|affiliate|アフィリエイト/i);
+      expect(t.affiliateDisclosureCoupang).toMatch(/Coupang Partners|쿠팡 파트너스/);
     }
+    expect(UI.ko.affiliateDisclosureCoupang).toContain(
+      '이 포스팅/링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',
+    );
+    expect(UI.ko.affiliateDisclosureCoupang).not.toMatch(/받을 수 있습니다/);
+    expect(UI.en.affiliateDisclosureCoupang).not.toMatch(/may receive/);
+    expect(UI.ja.affiliateDisclosureCoupang).not.toMatch(/受け取ることがあります/);
     expect(UI.ko.freeNote).toContain('광고');
     expect(UI.en.freeNote).toContain('“Ad”');
     expect(UI.ja.freeNote).toContain('「広告」');

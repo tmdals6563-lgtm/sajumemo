@@ -36,7 +36,8 @@ export function AffiliateSlot({ placement }: AffiliateSlotProps) {
     );
   }
 
-  const partnerName = PARTNER_LABEL[affiliate.partner] ?? '';
+  const partnerName = affiliate.partner === 'coupang' ? '' : (PARTNER_LABEL[affiliate.partner] ?? '');
+  const disclosure = affiliate.partner === 'coupang' ? t.affiliateDisclosureCoupang : t.affiliateDisclosure;
 
   return (
     <section
@@ -59,20 +60,20 @@ export function AffiliateSlot({ placement }: AffiliateSlotProps) {
       </div>
       <h2 id="affiliate-title">{t.affiliateTitle}</h2>
       <p className="affiliate-body">{t.affiliateBody}</p>
+      <p className="affiliate-disclosure" data-testid="affiliate-disclosure">
+        {disclosure}
+        {partnerName ? ` (${partnerName})` : ''}
+      </p>
       <a
         className="btn btn-outline affiliate-link"
         data-testid="affiliate-link"
         href={affiliate.url}
         target="_blank"
-        rel="sponsored noopener noreferrer"
+        rel="noopener noreferrer sponsored"
       >
         {t.affiliateCta}
         <span aria-hidden="true"> ↗</span>
       </a>
-      <p className="fine-print affiliate-disclosure" data-testid="affiliate-disclosure">
-        {t.affiliateDisclosure}
-        {partnerName ? ` (${partnerName})` : ''}
-      </p>
     </section>
   );
 }

@@ -30,7 +30,7 @@ export interface AffiliateConfig {
  * A build-time `VITE_AFFILIATE_URL` / `VITE_AFFILIATE_PARTNER` overrides it, and
  * `VITE_AFFILIATE_URL=off` turns the affiliate slot back into a hidden marker.
  */
-export const DEFAULT_AFFILIATE_URL = 'https://link.coupang.com/a/jtAaBxA6yi';
+export const DEFAULT_AFFILIATE_URL = 'https://link.coupang.com/a/jRT0TreKcK';
 export const DEFAULT_AFFILIATE_PARTNER: AffiliatePartner = 'coupang';
 
 const AFFILIATE_OFF_RE = /^(off|none|disabled)$/i;

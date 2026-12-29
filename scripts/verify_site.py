@@ -304,7 +304,7 @@ def main():
         aff_style = aff_disc.evaluate("el => { const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return {display: s.display, visibility: s.visibility, opacity: parseFloat(s.opacity), fontSize: parseFloat(s.fontSize), w: r.width, h: r.height, color: s.color, bg: s.backgroundColor}; }") if aff_disc.count() else {}
         check('A29b affiliate card visible with Coupang Partners link, target/rel and KO disclosure',
               aff.count() == 1 and aff.get_attribute('data-affiliate-slot') == 'result' and aff.get_attribute('data-affiliate-provider') == 'coupang' and aff.is_visible()
-              and aff_link.count() == 1 and aff_link.is_visible() and aff_link.get_attribute('href') == 'https://link.coupang.com/a/jtAaBxA6yi'
+              and aff_link.count() == 1 and aff_link.is_visible() and aff_link.get_attribute('href') == 'https://link.coupang.com/a/jRT0TreKcK'
               and aff_link.get_attribute('target') == '_blank' and (aff_link.get_attribute('rel') or '').split() == ['noopener', 'noreferrer', 'sponsored']
               and aff_disc.count() == 1 and aff_disc.is_visible()
               and aff_style.get('display') != 'none' and aff_style.get('visibility') == 'visible' and aff_style.get('opacity', 0) > 0.99
@@ -479,7 +479,7 @@ def main():
         en_aff_disc_text = en_aff_disc.inner_text() if en_aff_disc.count() else ''
         check('B10c EN affiliate card visible with Coupang Partners link and English disclosure',
               en_aff.count() == 1 and en_aff.is_visible() and en_aff.get_attribute('data-affiliate-provider') == 'coupang'
-              and en_aff_link.count() == 1 and en_aff_link.get_attribute('href') == 'https://link.coupang.com/a/jtAaBxA6yi'
+              and en_aff_link.count() == 1 and en_aff_link.get_attribute('href') == 'https://link.coupang.com/a/jRT0TreKcK'
               and en_aff_link.get_attribute('target') == '_blank' and (en_aff_link.get_attribute('rel') or '').split() == ['noopener', 'noreferrer', 'sponsored']
               and en_aff_disc.count() == 1 and en_aff_disc.is_visible()
               and 'This post/link is part of Coupang Partners activity' in en_aff_disc_text,
@@ -641,7 +641,7 @@ def main():
         ja_aff_disc_text = ja_aff_disc.inner_text() if ja_aff_disc.count() else ''
         check('D28b JA affiliate card visible with Coupang Partners link and Japanese disclosure',
               ja_aff.count() == 1 and ja_aff.is_visible() and ja_aff.get_attribute('data-affiliate-provider') == 'coupang'
-              and ja_aff_link.count() == 1 and ja_aff_link.get_attribute('href') == 'https://link.coupang.com/a/jtAaBxA6yi'
+              and ja_aff_link.count() == 1 and ja_aff_link.get_attribute('href') == 'https://link.coupang.com/a/jRT0TreKcK'
               and ja_aff_link.get_attribute('target') == '_blank' and (ja_aff_link.get_attribute('rel') or '').split() == ['noopener', 'noreferrer', 'sponsored']
               and ja_aff_disc.count() == 1 and ja_aff_disc.is_visible()
               and 'この投稿／リンクはCoupang Partners（クーパンパートナーズ）活動の一環であり' in ja_aff_disc_text and not HANGUL.search(ja_aff_disc_text),

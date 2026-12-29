@@ -1,6 +1,6 @@
 # 수익화 연결 3분 가이드 — 후원 · 제휴 · 광고
 
-SajuMemo의 수익화는 세 갈래이고, 대부분 빌드 환경변수만 넣으면 켜집니다. 광고와 후원은 기본값이 꺼짐이고, **제휴 카드는 기본값으로 쿠팡 파트너스 공개 링크(`https://link.coupang.com/a/jtAaBxA6yi`)가 연결되어 있습니다**(페이지를 열기만 해서는 외부 요청 0건, 사용자가 버튼을 눌러야 새 창으로 이동).
+SajuMemo의 수익화는 세 갈래이고, 대부분 빌드 환경변수만 넣으면 켜집니다. 광고와 후원은 기본값이 꺼짐이고, **제휴 카드는 기본값으로 쿠팡 파트너스 공개 링크(`https://link.coupang.com/a/jRT0TreKcK`)가 연결되어 있습니다**(페이지를 열기만 해서는 외부 요청 0건, 사용자가 버튼을 눌러야 새 창으로 이동).
 
 | 갈래 | 컴포넌트 | 환경변수 | 기본값 |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ SajuMemo의 수익화는 세 갈래이고, 대부분 빌드 환경변수만 넣�
 
 ### 기본 연결 (지금 배포본)
 
-- 링크: `https://link.coupang.com/a/jtAaBxA6yi` (`src/monetization/monetization.ts`의 `DEFAULT_AFFILIATE_URL`)
+- 링크: `https://link.coupang.com/a/jRT0TreKcK` (`src/monetization/monetization.ts`의 `DEFAULT_AFFILIATE_URL`)
 - 파트너: `coupang` (`DEFAULT_AFFILIATE_PARTNER`)
 - 카드를 다시 숨기려면 `.env.local`에 `VITE_AFFILIATE_URL=off`를 넣고 다시 빌드·배포합니다.
 
@@ -131,5 +131,5 @@ npm run build
 
 - 값을 하나도 안 넣은 빌드: 결과 페이지·전통 점 결과·샘플 리포트에서 외부 요청 0건, 콘솔 에러 0건, 숨김 마커(`data-ad-slot`)만 DOM에 존재, 후원 버튼은 비활성, **제휴 카드는 기본 쿠팡 파트너스 링크로 표시**.
 - 후원 ID를 넣은 빌드: “커피 한 잔 후원하기” 버튼이 `<a href="https://www.buymeacoffee.com/<ID>" target="_blank" rel="noopener noreferrer">`.
-- 제휴 카드(기본값): 결과/전통 점 결과 아래에 제휴 카드, `data-affiliate-provider="coupang"`, `href="https://link.coupang.com/a/jtAaBxA6yi"`, `target="_blank"`, `rel="noopener noreferrer sponsored"`, 언어별 대가성 문구 표시. `VITE_AFFILIATE_URL=off`로 빌드하면 다시 숨김 마커.
+- 제휴 카드(기본값): 결과/전통 점 결과 아래에 제휴 카드, `data-affiliate-provider="coupang"`, `href="https://link.coupang.com/a/jRT0TreKcK"`, `target="_blank"`, `rel="noopener noreferrer sponsored"`, 언어별 대가성 문구 표시. `VITE_AFFILIATE_URL=off`로 빌드하면 다시 숨김 마커.
 - 광고 ID를 넣은 빌드: 각 슬롯에 “광고” 라벨 + AdSense 단위, CSP에 광고 호스트 자동 추가.

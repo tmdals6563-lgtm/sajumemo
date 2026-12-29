@@ -214,7 +214,7 @@ def check_oracle_monetization(page, prefix, lang, result_testid):
     aff_disc_text = aff_disc.inner_text() if aff_disc.count() else ''
     check(f'{prefix}C oracle affiliate card visible with Coupang link, target/rel and {lang} disclosure',
           aff.count() == 1 and aff.get_attribute('data-affiliate-slot') == 'oracle' and aff.get_attribute('data-affiliate-provider') == 'coupang' and aff.is_visible()
-          and aff_link.count() == 1 and aff_link.is_visible() and aff_link.get_attribute('href') == 'https://link.coupang.com/a/jtAaBxA6yi'
+          and aff_link.count() == 1 and aff_link.is_visible() and aff_link.get_attribute('href') == 'https://link.coupang.com/a/jRT0TreKcK'
           and aff_link.get_attribute('target') == '_blank' and (aff_link.get_attribute('rel') or '').split() == ['noopener', 'noreferrer', 'sponsored']
           and aff_disc.count() == 1 and aff_disc.is_visible() and expected_disc in aff_disc_text,
           aff_disc_text.replace('\n', ' ')[:200])

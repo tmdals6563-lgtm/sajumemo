@@ -137,16 +137,16 @@ describe('support (Buy Me a Coffee / Ko-fi) config', () => {
 
 describe('affiliate slot config', () => {
   it('defaults to the public Coupang Partners link when no env is set', () => {
-    expect(DEFAULT_AFFILIATE_URL).toBe('https://link.coupang.com/a/jtAaBxA6yi');
+    expect(DEFAULT_AFFILIATE_URL).toBe('https://link.coupang.com/a/jRT0TreKcK');
     expect(DEFAULT_AFFILIATE_PARTNER).toBe('coupang');
     expect(resolveAffiliateConfig({})).toEqual({
       enabled: true,
-      url: 'https://link.coupang.com/a/jtAaBxA6yi',
+      url: 'https://link.coupang.com/a/jRT0TreKcK',
       partner: 'coupang',
     });
     expect(resolveAffiliateConfig({ VITE_AFFILIATE_URL: '  ', VITE_AFFILIATE_PARTNER: '' })).toEqual({
       enabled: true,
-      url: 'https://link.coupang.com/a/jtAaBxA6yi',
+      url: 'https://link.coupang.com/a/jRT0TreKcK',
       partner: 'coupang',
     });
   });
